@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
-<title>Module Readiness</title>
+<title>Module Status</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap');
 
@@ -23,24 +23,17 @@
   --note-border:#E8D28A;
   --note-ink:#5C4A12;
 
-  /* categorical, one per course — tied to the course itself, not display position */
   --c-nlp:#2a78d6;
   --c-cv:#eb6834;
   --c-dl:#1baf7a;
   --c-fl:#d69200;
-  /* status colors, shared by all courses */
-  --ok:#1f8a4c;
-  --ok-ink:#FFFFFF;
-  --miss:#E4E4E0;
-  --miss-line:#B4B6BC;
-  --miss-ink:#6F727A;
-  /* band colors — how much material has arrived, separate from course identity */
-  --band-green:#1f8a4c;
-  --band-amber:#b4790a;
-  --band-red:#c23b2f;
+
+  --green:#1f8a4c;    --green-wash:#E4F3EA; --green-ink:#FFFFFF;
+  --amber:#b4790a;    --amber-wash:#FBF0DC; --amber-ink:#5C4208;
+  --red:#c23b2f;      --red-wash:#FBE7E4;   --red-ink:#8A2A21;
 }
 @media (prefers-color-scheme: dark){
-  :root{
+  :root:not([data-theme="light"]){
     --bg:#2E3036;
     --surface:#1A1C21;
     --surface-2:#22242A;
@@ -56,143 +49,1067 @@
     --c-cv:#f07a41;
     --c-dl:#2fc48c;
     --c-fl:#e6a41a;
-    --ok:#2fa862;
-    --ok-ink:#FFFFFF;
-    --miss:#2A2C32;
-    --miss-line:#5A5D66;
-    --miss-ink:#A3A6B0;
-    --band-green:#2fa862;
-    --band-amber:#e0a428;
-    --band-red:#e4564a;
+    --green:#2fa862;   --green-wash:#193824; --green-ink:#FFFFFF;
+    --amber:#e0a428;   --amber-wash:#3A2F12; --amber-ink:#F2DFA0;
+    --red:#e4564a;     --red-wash:#3A1F1C;   --red-ink:#F6C7C1;
   }
+}
+:root[data-theme="dark"]{
+  --bg:#2E3036; --surface:#1A1C21; --surface-2:#22242A; --ink:#FFFFFF; --ink-2:#D7DAE2; --ink-3:#A3A6B0;
+  --border:#44474F; --shadow:0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+  --note-bg:#3A331A; --note-border:#6B5A24; --note-ink:#F2DFA0;
+  --c-nlp:#5b9df0; --c-cv:#f07a41; --c-dl:#2fc48c; --c-fl:#e6a41a;
+  --green:#2fa862; --green-wash:#193824; --green-ink:#FFFFFF;
+  --amber:#e0a428; --amber-wash:#3A2F12; --amber-ink:#F2DFA0;
+  --red:#e4564a; --red-wash:#3A1F1C; --red-ink:#F6C7C1;
 }
 
 *{box-sizing:border-box;}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Archivo',system-ui,-apple-system,sans-serif;line-height:1.45;font-weight:500;}
-.wrap{max-width:1140px;margin:0 auto;padding:0 24px 60px;}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px 48px;}
 
-/* header */
-.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:28px 0 18px;}
-h1{font-weight:900;font-size:clamp(26px,3.4vw,34px);margin:0;letter-spacing:-.01em;text-wrap:balance;}
-.updated{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap;}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 0 12px;}
+h1{font-weight:900;font-size:clamp(22px,3.2vw,30px);margin:0;letter-spacing:-.01em;text-wrap:balance;}
+.updated{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;color:var(--ink-2);white-space:nowrap;}
 .updated b{color:var(--ink);font-weight:700;}
 
-/* explanatory disclaimer note — always visible, under title, above nav */
-.note{background:var(--note-bg);border:1px solid var(--note-border);color:var(--note-ink);border-radius:10px;padding:12px 16px;margin:0 0 20px;font-size:13.5px;font-weight:600;line-height:1.5;}
+.note{background:var(--note-bg);border:1px solid var(--note-border);color:var(--note-ink);border-radius:10px;padding:12px 16px;margin:0 0 14px;font-size:13px;font-weight:600;line-height:1.5;}
 .note b{font-weight:800;}
 
-/* sticky course nav */
-.coursenav{position:sticky;top:0;z-index:10;display:flex;gap:8px;padding:12px 24px;margin:0 -24px 8px;background:color-mix(in oklab, var(--bg) 86%, transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border);overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;}
-.coursenav a{display:flex;align-items:baseline;gap:5px;flex:0 0 auto;white-space:nowrap;font-weight:800;font-size:13px;text-decoration:none;padding:7px 15px;border-radius:20px;color:var(--nc);background:color-mix(in oklab, var(--nc) 16%, var(--surface));border:1px solid color-mix(in oklab, var(--nc) 32%, var(--border));transition:transform .15s cubic-bezier(.2,.8,.3,1), box-shadow .15s ease, background .15s ease;}
-.coursenav a:hover,.coursenav a:focus-visible{transform:translateY(-3px) scale(1.06);box-shadow:0 8px 18px -6px color-mix(in oklab, var(--nc) 55%, transparent);background:color-mix(in oklab, var(--nc) 26%, var(--surface));outline:none;}
-.pill-fac{font-weight:600;font-size:11px;opacity:.72;}
-.order-note{font-size:11.5px;font-weight:600;color:var(--ink-3);margin:0 0 6px;font-family:'JetBrains Mono',monospace;}
-.band-thresholds{font-size:11px;font-weight:600;color:var(--ink-3);margin:0 0 24px;font-family:'JetBrains Mono',monospace;}
+.key{font-size:11.5px;font-weight:600;color:var(--ink-3);margin:0 0 4px;font-family:'JetBrains Mono',monospace;}
+.key b.k-ok{color:var(--green);} .key b.k-amber{color:var(--amber);} .key b.k-red{color:var(--red);}
+.order-note{font-size:11.5px;font-weight:600;color:var(--ink-3);margin:0 0 4px;font-family:'JetBrains Mono',monospace;}
+.rec-total{font-size:11.5px;font-weight:600;color:var(--ink-3);margin:0 0 4px;font-family:'JetBrains Mono',monospace;}
+.key-note{font-size:11px;font-weight:600;color:var(--ink-3);margin:0 0 10px;font-family:'JetBrains Mono',monospace;}
 
-/* status strip — the single most important block on the page */
-.summary-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:10px;}
-.tile{background:color-mix(in oklab, var(--bc) 10%, var(--surface));border-left:5px solid var(--bc);border-radius:8px;padding:14px 16px 15px;box-shadow:var(--shadow);}
-.tile-top{display:flex;align-items:baseline;gap:7px;margin-bottom:5px;}
-.tile-code{font-size:17px;font-weight:900;color:var(--c);letter-spacing:-.01em;}
-.tile-fac{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:600;color:var(--ink-2);opacity:.8;}
-.tile-band{font-size:12px;font-weight:800;color:var(--bc);margin-bottom:8px;}
-.tile-big{font-size:23px;font-weight:900;color:var(--ink);letter-spacing:-.01em;margin-bottom:8px;font-variant-numeric:tabular-nums;}
-.tile-bar-track{height:14px;border-radius:7px;background:var(--miss);overflow:hidden;margin-bottom:8px;}
-.tile-bar-fill{height:100%;border-radius:7px;background:var(--bc);}
-.tile-quiet{font-size:11.5px;font-weight:600;color:var(--ink-3);margin-bottom:7px;}
-.tile-types{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;color:var(--ink-2);}
+.coursenav{position:sticky;top:0;z-index:10;display:flex;gap:8px;padding:10px 16px;margin:0 -16px 14px;background:color-mix(in oklab, var(--bg) 86%, transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border);overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;}
+.coursenav a{display:flex;align-items:baseline;gap:5px;flex:0 0 auto;white-space:nowrap;font-weight:800;font-size:12.5px;text-decoration:none;padding:6px 13px;border-radius:20px;color:var(--nc);background:color-mix(in oklab, var(--nc) 16%, var(--surface));border:1px solid color-mix(in oklab, var(--nc) 32%, var(--border));}
+.coursenav a:hover,.coursenav a:focus-visible{background:color-mix(in oklab, var(--nc) 26%, var(--surface));outline:none;}
+.pill-fac{font-weight:600;font-size:10.5px;opacity:.72;}
 
-/* course sections — tinted zones */
-main{display:flex;flex-direction:column;gap:22px;}
-.course{border-radius:18px;padding:22px 22px 26px;background:color-mix(in oklab, var(--c) 18%, var(--surface));border:1px solid color-mix(in oklab, var(--c) 30%, var(--border));scroll-margin-top:72px;}
-.course-head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
-.course-init{font-weight:900;font-size:23px;color:var(--c);letter-spacing:-.01em;}
-.course-faculty{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;color:var(--ink-2);}
+/* course boxes row */
+.boxrow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;}
+.cbox{border-radius:14px;padding:14px 15px 15px;background:var(--surface);border:1.5px solid color-mix(in oklab, var(--c) 55%, var(--border));}
+.cbox-label{font-weight:900;font-size:19px;color:var(--c);letter-spacing:-.01em;margin-bottom:3px;}
+.cbox-split{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--ink-2);margin-bottom:8px;}
+.cbox-big{font-size:17px;font-weight:900;color:var(--ink);margin-bottom:9px;font-variant-numeric:tabular-nums;}
+.cbox-bars{display:flex;flex-direction:column;gap:5px;}
+.bar-row{display:grid;grid-template-columns:38px 1fr 32px;align-items:center;gap:6px;}
+.bar-label{font-size:10.5px;font-weight:700;color:var(--ink-2);}
+.bar-track{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden;}
+.bar-fill{display:block;height:100%;border-radius:5px;}
+.bar-fill.ok{background:var(--green);}
+.bar-fill.amber{background:var(--amber);}
+.bar-fill.red{background:var(--red);}
+.bar-frac{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700;color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums;}
+.box-missing{margin-top:9px;font-size:11px;font-weight:700;color:var(--red);font-family:'JetBrains Mono',monospace;}
 
-.module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:12px;}
+/* columns */
+.columns{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.col{scroll-margin-top:60px;}
+.col-head{font-weight:900;font-size:15px;color:var(--c);letter-spacing:-.01em;padding-bottom:6px;margin-bottom:9px;border-bottom:2px solid var(--c);}
+.col-modules{display:flex;flex-direction:column;gap:8px;}
 
-.mcard{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:13px 15px 15px;box-shadow:var(--shadow);}
-.mcard-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
-.mcard-title{font-weight:800;font-size:16px;color:var(--ink);}
-.mcard-frac{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums;}
+.mcard{background:var(--surface);border:1px solid var(--border);border-radius:9px;overflow:hidden;}
+.mcard-empty{border-color:var(--red);}
+.mcard>summary{list-style:none;cursor:pointer;padding:10px 12px 11px;}
+.mcard>summary::-webkit-details-marker{display:none;}
+.mcard>summary::after{content:'\25B8';float:right;color:var(--ink-3);font-size:11px;}
+.mcard[open]>summary::after{content:'\25BE';}
+.msum-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:4px;}
+.msum-title{font-weight:800;font-size:14px;color:var(--ink);}
+.owner-badge{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700;color:var(--ink-2);background:var(--surface-2);border-radius:4px;padding:1px 6px;}
+.rec-badge{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700;color:var(--ink-2);background:var(--surface-2);border-radius:4px;padding:1px 6px;}
+.msum-count{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--ink-2);margin-left:auto;}
+.msum-stmt{font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:8px;}
+.pieces{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
+.piece{height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden;}
+.piece-on{background:var(--green);color:var(--green-ink);}
+.piece-off{background:var(--red-wash);color:var(--red-ink);border:1.5px solid var(--red);}
 
-/* segmented submission bar: Watch | Read | Do */
-.segbar{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:12px;}
-.seg{height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;letter-spacing:.01em;white-space:nowrap;}
-.seg.ok{background:var(--ok);color:var(--ok-ink);}
-.seg.miss{background:var(--miss);color:var(--miss-ink);border:1.5px dashed var(--miss-line);font-weight:700;}
+.mdetail{padding:0 12px 12px;border-top:1px solid var(--border);}
+.grp{padding-top:9px;}
+.grp-head{display:flex;align-items:baseline;gap:6px;margin-bottom:5px;flex-wrap:wrap;}
+.grp-name{font-size:12px;font-weight:800;color:var(--ink);}
+.grp-hint{font-size:10.5px;font-weight:600;color:var(--ink-3);}
+.grp-count{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700;color:var(--ink-2);margin-left:auto;}
+.chips{display:flex;flex-wrap:wrap;gap:4px;}
+.chip{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:600;line-height:1.4;background:var(--surface-2);color:var(--ink-2);border-radius:4px;padding:2px 6px;white-space:nowrap;}
+.chip-none{font-style:italic;color:var(--ink-3);}
+.chip-rec .chip-dur{color:var(--ink-3);margin-left:4px;}
+.nonconform{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:600;color:var(--ink-3);margin-top:9px;padding-top:8px;border-top:1px dashed var(--border);}
 
-.rwd-row{display:flex;gap:8px;padding:5px 0;border-top:1px solid var(--border);}
-.rwd-row:first-of-type{border-top:none;}
-.dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:0 0 auto;background:transparent;border:1.5px dashed var(--miss-line);}
-.dot.filled{background:var(--ok);border-color:var(--ok);}
-.rwd-body{flex:1;min-width:0;}
-.rwd-label{font-size:13px;font-weight:700;color:var(--ink);display:flex;gap:6px;align-items:baseline;}
-.rwd-hint{font-size:11.5px;font-weight:600;color:var(--ink-3);}
-.rwd-count{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums;}
-.rwd-dash{color:var(--ink-3);}
-details.rwd-details{margin:0;}
-details.rwd-details>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
-details.rwd-details>summary::-webkit-details-marker{display:none;}
-details.rwd-details>summary::after{content:'\25B8';color:var(--ink-3);font-size:10px;margin-left:4px;}
-details.rwd-details[open]>summary::after{content:'\25BE';}
-.fchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;}
-.fchip{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;line-height:1.4;background:var(--surface-2);color:var(--ink-2);border-radius:4px;padding:2px 6px;white-space:nowrap;}
-.nonconform{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--ink-3);margin-top:9px;padding-top:8px;border-top:1px dashed var(--border);}
-
-.empty-strip{grid-column:1/-1;border:1px dashed color-mix(in oklab, var(--c) 35%, var(--border));border-radius:9px;padding:10px 15px;color:var(--ink-2);font-size:12px;font-weight:600;font-family:'JetBrains Mono',monospace;}
-
-/* video recordings section */
-.vrec-section{border-radius:18px;padding:22px 22px 26px;background:var(--surface);border:1px solid var(--border);margin-bottom:22px;}
-.vrec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
-.vrec-title{font-weight:900;font-size:19px;margin:0;letter-spacing:-.01em;}
-.vrec-head-total{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:700;color:var(--ink-2);}
-.vrec-course{--c:var(--ink-3);border-left:3px solid var(--c);padding-left:14px;margin:0 0 18px;}
-.vrec-course:last-child{margin-bottom:0;}
-.vrec-course-head{font-weight:900;font-size:16px;color:var(--c);letter-spacing:-.01em;margin-bottom:4px;}
-.vrec-course-total{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;color:var(--ink-2);display:inline-block;margin-right:10px;}
-.vrec-course-res{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:600;color:var(--ink-3);display:inline-block;margin-bottom:10px;}
-.vrec-empty{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--ink-3);margin:0;}
-.vrec-module{margin:10px 0 12px;}
-.vrec-module:first-of-type{margin-top:0;}
-.vrec-module:last-child{margin-bottom:0;}
-.vrec-module-head{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:13.5px;color:var(--ink);margin-bottom:6px;}
-.vrec-module-meta{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;color:var(--ink-2);white-space:nowrap;}
-.vrec-chips{display:flex;flex-wrap:wrap;gap:6px;}
-.vchip{display:inline-flex;align-items:baseline;gap:6px;background:var(--surface-2);border-radius:6px;padding:4px 9px;font-size:12.5px;font-weight:700;color:var(--ink);}
-.vchip-dur{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;color:var(--ink-2);}
-.vtag{font-size:10px;font-weight:700;color:var(--ink-3);text-transform:lowercase;background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:1px 5px;}
-.vrec-none{font-size:12px;font-weight:600;color:var(--ink-3);font-family:'JetBrains Mono',monospace;margin-top:4px;}
+@media (max-width:980px){
+  .boxrow{grid-template-columns:repeat(2,1fr);}
+  .columns{grid-template-columns:repeat(2,1fr);}
+}
+@media (max-width:620px){
+  .boxrow{grid-template-columns:1fr;}
+  .columns{grid-template-columns:1fr;}
+  .wrap{padding:0 12px 40px;}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-
-  <header class="page-head">
-    <h1>Module Readiness</h1>
-    <div class="updated"><b>Last updated</b> &middot; Nov 29, 2026 1:11 PM (ET)</div>
-  </header>
-
-  <p class="note"><b>What this page shows:</b> which files have been SUBMITTED to each module folder &mdash; whether a Read, a Watch and a Do file exists yet. It does not mean that material has been reviewed, edited or approved. Submitted material is still being revised.</p>
-
+  <div class="page-head">
+    <h1>NITT4 Course Module Status</h1>
+    <div class="updated">Last updated: <b>Nov 29, 2026 7:58 PM (ET)</b></div>
+  </div>
+  <div class="note"><b>What this page shows:</b> This page tracks which files have been SUBMITTED to each module folder &mdash; whether a Watch, a Read, a Do file and a recording exist yet. It does not mean that material has been reviewed, edited or approved. Submitted material is still being revised. Every course carries eight modules, and all eight are listed whether or not a folder exists for one yet.</div>
+  <div class="key">Key: <b class="k-ok">green</b> = all of it in &middot; <b class="k-amber">amber</b> = some of it in &middot; <b class="k-red">red</b> = none of it in. Recordings count separately from Watch: a module can have slides and no film.</div>
+  <div class="rec-total">20 recordings, 3:34:54 in total, across all four courses.</div>
+  
+  <div class="order-note">Courses are listed from least to most material submitted.</div>
   <nav class="coursenav">
-    <a href="#video-recordings" style="--nc:var(--ink-3)">Video Recordings</a><a href="#cv" style="--nc:var(--band-amber)">722 CV <span class="pill-fac">&middot; Dr. S</span></a><a href="#nlp" style="--nc:var(--band-amber)">723 NLP <span class="pill-fac">&middot; Dr. S / Dr. S</span></a><a href="#dl" style="--nc:var(--band-amber)">721 DL <span class="pill-fac">&middot; Dr. A / Dr. S</span></a><a href="#fl" style="--nc:var(--band-green)">724 FL <span class="pill-fac">&middot; Dr. J</span></a>
+    <a href="#course-cv" style="--nc:var(--c-cv)"><span class="pill-code">722 CV</span><span class="pill-fac">· Dr. S</span></a><a href="#course-dl" style="--nc:var(--c-dl)"><span class="pill-code">721 DL</span><span class="pill-fac">· Dr. A / Dr. S</span></a><a href="#course-nlp" style="--nc:var(--c-nlp)"><span class="pill-code">723 NLP</span><span class="pill-fac">· Dr. S1 / Dr. S2</span></a><a href="#course-fl" style="--nc:var(--c-fl)"><span class="pill-code">724 FL</span><span class="pill-fac">· Dr. J</span></a>
   </nav>
-  <p class="order-note">Courses are listed from least to most material submitted.</p>
-  <p class="band-thresholds">Bands, by share of Watch/Read/Do slots submitted &mdash; green: 0.80 and above &middot; amber: 0.50&ndash;0.79 &middot; red: below 0.50.</p>
-
-  <section class="vrec-section" id="video-recordings"><div class="vrec-head"><h2 class="vrec-title">Video Recordings</h2><div class="vrec-head-total">20 recordings, 3:34:54 in total</div></div><div class="vrec-course" style="--c:var(--c-nlp)"><div class="vrec-course-head">723 NLP</div><div class="vrec-course-total">20 recordings, 3:34:54</div><div class="vrec-course-res">1920x1080</div><div class="vrec-module"><div class="vrec-module-head"><span>Module 1</span><span class="vrec-module-meta">7 recordings, 1:21:48</span></div><div class="vrec-chips"><span class="vchip" title="to camera &middot; 1920x1080 &middot; 2026-11-27"><span class="vchip-lesson">M1 INTRO</span><span class="vchip-dur">2:21</span><span class="vtag">to camera</span></span><span class="vchip" title="presenter over slides &middot; 1920x1080 &middot; 2026-11-27"><span class="vchip-lesson">M1 L1</span><span class="vchip-dur">17:12</span></span><span class="vchip" title="presenter over slides &middot; 1920x1080 &middot; 2026-11-27"><span class="vchip-lesson">M1 L2</span><span class="vchip-dur">15:03</span></span><span class="vchip" title="presenter over slides &middot; 1920x1080 &middot; 2026-11-27"><span class="vchip-lesson">M1 L3</span><span class="vchip-dur">12:23</span></span><span class="vchip" title="presenter over slides &middot; 1920x1080 &middot; 2026-11-27"><span class="vchip-lesson">M1 L4</span><span class="vchip-dur">10:14</span></span><span class="vchip" title="presenter over slides &middot; 1920x1080 &middot; 2026-11-27"><span class="vchip-lesson">M1 L5</span><span class="vchip-dur">10:07</span></span><span class="vchip" title="presenter over slides &middot; 1920x1080 &middot; 2026-11-27"><span class="vchip-lesson">M1 L6</span><span class="vchip-dur">14:22</span></span></div></div><div class="vrec-module"><div class="vrec-module-head"><span>Module 2</span><span class="vrec-module-meta">6 recordings, 39:05</span></div><div class="vrec-chips"><span class="vchip" title="to camera &middot; 1920x1080 &middot; 2026-11-27"><span class="vchip-lesson">M2 INTRO</span><span class="vchip-dur">2:10</span><span class="vtag">to camera</span></span><span class="vchip" title="presenter over slides &middot; 1920x1080 &middot; 2026-11-27"><span class="vchip-lesson">M2 L1</span><span class="vchip-dur">8:25</span></span><span class="vchip" title="presenter over slides &middot; 1920x1080 &middot; 2026-11-27"><span class="vchip-lesson">M2 L2</span><span class="vchip-dur">5:22</span></span><span class="vchip" title="presenter over slides &middot; 1920x1080 &middot; 2026-11-27"><span class="vchip-lesson">M2 L3</span><span class="vchip-dur">7:17</span></span><span class="vchip" title="presenter over slides &middot; 1920x1080 &middot; 2026-11-27"><span class="vchip-lesson">M2 L4</span><span class="vchip-dur">6:18</span></span><span class="vchip" title="presenter over slides &middot; 1920x1080 &middot; 2026-11-27"><span class="vchip-lesson">M2 L5</span><span class="vchip-dur">9:30</span></span></div></div><div class="vrec-module"><div class="vrec-module-head"><span>Module 3</span><span class="vrec-module-meta">6 recordings, 1:12:22</span></div><div class="vrec-chips"><span class="vchip" title="to camera &middot; 1920x1080 &middot; 2026-11-27"><span class="vchip-lesson">M3 INTRO</span><span class="vchip-dur">2:20</span><span class="vtag">to camera</span></span><span class="vchip" title="presenter over slides &middot; 1920x1080 &middot; 2026-11-27"><span class="vchip-lesson">M3 L1</span><span class="vchip-dur">13:54</span></span><span class="vchip" title="presenter over slides &middot; 1920x1080 &middot; 2026-11-27"><span class="vchip-lesson">M3 L2</span><span class="vchip-dur">15:46</span></span><span class="vchip" title="presenter over slides &middot; 1920x1080 &middot; 2026-11-27"><span class="vchip-lesson">M3 L3</span><span class="vchip-dur">14:31</span></span><span class="vchip" title="presenter over slides &middot; 1920x1080 &middot; 2026-11-27"><span class="vchip-lesson">M3 L4</span><span class="vchip-dur">11:39</span></span><span class="vchip" title="presenter over slides &middot; 1920x1080 &middot; 2026-11-27"><span class="vchip-lesson">M3 L5</span><span class="vchip-dur">14:06</span></span></div></div><div class="vrec-module"><div class="vrec-module-head"><span>Module 4</span><span class="vrec-module-meta">1 recording, 21:39</span></div><div class="vrec-chips"><span class="vchip" title="presenter over slides &middot; 1920x1080 &middot; 2026-11-20"><span class="vchip-lesson">M4 L3</span><span class="vchip-dur">21:39</span></span></div></div></div><p class="vrec-none">No recordings submitted yet: 722 CV, 721 DL, 724 FL</p></section>
-
-  <section class="summary-row">
-    <div class="tile" style="--c:var(--c-cv);--bc:var(--band-amber)"><div class="tile-top"><span class="tile-code">722 CV</span><span class="tile-fac">Dr. S</span></div><div class="tile-band">Some material submitted</div><div class="tile-big">6 of 12 submitted</div><div class="tile-bar-track"><div class="tile-bar-fill" style="width:50%"></div></div><div class="tile-quiet">0 of 4 modules have all three submitted</div><div class="tile-types">Watch 3/4 &middot; Read 3/4 &middot; Do 0/4</div></div><div class="tile" style="--c:var(--c-nlp);--bc:var(--band-amber)"><div class="tile-top"><span class="tile-code">723 NLP</span><span class="tile-fac">Dr. S / Dr. S</span></div><div class="tile-band">Some material submitted</div><div class="tile-big">18 of 24 submitted</div><div class="tile-bar-track"><div class="tile-bar-fill" style="width:75%"></div></div><div class="tile-quiet">3 of 8 modules have all three submitted</div><div class="tile-types">Watch 7/8 &middot; Read 8/8 &middot; Do 3/8</div></div><div class="tile" style="--c:var(--c-dl);--bc:var(--band-amber)"><div class="tile-top"><span class="tile-code">721 DL</span><span class="tile-fac">Dr. A / Dr. S</span></div><div class="tile-band">Some material submitted</div><div class="tile-big">14 of 18 submitted</div><div class="tile-bar-track"><div class="tile-bar-fill" style="width:78%"></div></div><div class="tile-quiet">4 of 6 modules have all three submitted</div><div class="tile-types">Watch 5/6 &middot; Read 5/6 &middot; Do 4/6</div></div><div class="tile" style="--c:var(--c-fl);--bc:var(--band-green)"><div class="tile-top"><span class="tile-code">724 FL</span><span class="tile-fac">Dr. J</span></div><div class="tile-band">Most material submitted</div><div class="tile-big">23 of 27 submitted</div><div class="tile-bar-track"><div class="tile-bar-fill" style="width:85%"></div></div><div class="tile-quiet">7 of 9 modules have all three submitted</div><div class="tile-types">Watch 7/9 &middot; Read 8/9 &middot; Do 8/9</div></div>
-  </section>
-
-<main>
-
-<section class="course" id="cv" style="--c:var(--c-cv)"><div class="course-head"><span class="course-init">722 CV</span><span class="course-faculty">Dr. S</span></div><div class="module-grid"><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 1</span><span class="mcard-frac">2 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg miss" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">3 files</span></summary><div class="fchips"><span class="fchip">M1-L1</span><span class="fchip">M1-L3</span><span class="fchip">M1-L4</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">3 files</span></summary><div class="fchips"><span class="fchip">M1-L1-RM1_New.docx</span><span class="fchip">M1-L4-RM.docx</span><span class="fchip">M1_L3_RM.docx</span></div></details></div></div><div class="rwd-row"><span class="dot"></span><div class="rwd-body"><div class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span> <span class="rwd-count">0</span></div><div class="rwd-dash">&mdash;</div></div></div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 2</span><span class="mcard-frac">2 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg miss" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">4 files</span></summary><div class="fchips"><span class="fchip">M2_L1.pptx</span><span class="fchip">M2-L2-.pptx</span><span class="fchip">M2-L4.pptx</span><span class="fchip">M2-L3.pptx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">4 files</span></summary><div class="fchips"><span class="fchip">M2_RM_L1.docx</span><span class="fchip">M2-RM-L4.docx</span><span class="fchip">M2-RM-L3.docx</span><span class="fchip">M2-RM-L2.docx</span></div></details></div></div><div class="rwd-row"><span class="dot"></span><div class="rwd-body"><div class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span> <span class="rwd-count">0</span></div><div class="rwd-dash">&mdash;</div></div></div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 3</span><span class="mcard-frac">2 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg miss" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">5 files</span></summary><div class="fchips"><span class="fchip">M3-L5.pptx</span><span class="fchip">M3-L4.pptx</span><span class="fchip">M3-L3.pptx</span><span class="fchip">M3-L2.pptx</span><span class="fchip">M3-L1.pptx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">5 files</span></summary><div class="fchips"><span class="fchip">M3-RM-L5.docx</span><span class="fchip">M3-RM-L4.docx</span><span class="fchip">M3-RM-L3.docx</span><span class="fchip">M3-RM-L2.docx</span><span class="fchip">M3-RM-L1.docx</span></div></details></div></div><div class="rwd-row"><span class="dot"></span><div class="rwd-body"><div class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span> <span class="rwd-count">0</span></div><div class="rwd-dash">&mdash;</div></div></div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 4</span><span class="mcard-frac">0 of 3 submitted</span></div><div class="segbar"><div class="seg miss" title="Watch (slides/videos): missing" aria-label="Watch (slides/videos): missing">Watch</div><div class="seg miss" title="Read (reading material): missing" aria-label="Read (reading material): missing">Read</div><div class="seg miss" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div></div><div class="rwd-row"><span class="dot"></span><div class="rwd-body"><div class="rwd-label">Watch <span class="rwd-hint">slides/videos</span> <span class="rwd-count">0</span></div><div class="rwd-dash">&mdash;</div></div></div><div class="rwd-row"><span class="dot"></span><div class="rwd-body"><div class="rwd-label">Read <span class="rwd-hint">reading material</span> <span class="rwd-count">0</span></div><div class="rwd-dash">&mdash;</div></div></div><div class="rwd-row"><span class="dot"></span><div class="rwd-body"><div class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span> <span class="rwd-count">0</span></div><div class="rwd-dash">&mdash;</div></div></div></div></div></section><section class="course" id="nlp" style="--c:var(--c-nlp)"><div class="course-head"><span class="course-init">723 NLP</span><span class="course-faculty">Dr. S / Dr. S</span></div><div class="module-grid"><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 1</span><span class="mcard-frac">3 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg ok" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">14 files</span></summary><div class="fchips"><span class="fchip">M1 INTRO.mp4</span><span class="fchip">M1_L1.mp4</span><span class="fchip">M1_L2.mp4</span><span class="fchip">M1_L3.mp4</span><span class="fchip">M1_L4.mp4</span><span class="fchip">M1_L5.mp4</span><span class="fchip">M1_L6.mp4</span><span class="fchip">M1_L1</span><span class="fchip">M1_L2</span><span class="fchip">M1_L3</span><span class="fchip">M1_L4</span><span class="fchip">M1_L5</span><span class="fchip">M1_L6</span><span class="fchip">TESTING BRANDING Copy of M1_L1</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">5 files</span></summary><div class="fchips"><span class="fchip">M1_RM_L1.docx</span><span class="fchip">M1_RM_L2_L3.docx</span><span class="fchip">M1_RM_L4.docx</span><span class="fchip">M1_RM_L5.docx</span><span class="fchip">M1_RM_L6.docx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span></span><span class="rwd-count">4 files</span></summary><div class="fchips"><span class="fchip">Module1_Graded_Quiz.docx</span><span class="fchip">M1_PQ_L1_L2.docx</span><span class="fchip">M1_PQ_L3_L4.docx</span><span class="fchip">M1_PQ_L5_L6.docx</span></div></details></div></div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 2</span><span class="mcard-frac">3 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg ok" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">11 files</span></summary><div class="fchips"><span class="fchip">M2 INTRO.mp4</span><span class="fchip">M2_L1.mp4</span><span class="fchip">M2_L2.mp4</span><span class="fchip">M2_L3.mp4</span><span class="fchip">M2_L4.mp4</span><span class="fchip">M2_L5.mp4</span><span class="fchip">M2_L1</span><span class="fchip">M2_L2</span><span class="fchip">M2_L3</span><span class="fchip">M2_L4</span><span class="fchip">M2_L5</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">6 files</span></summary><div class="fchips"><span class="fchip">M2_RM_L1.1.docx</span><span class="fchip">M2_RM_L1.2.docx</span><span class="fchip">M2_RM_L2.docx</span><span class="fchip">M2_RM_L3.docx</span><span class="fchip">M2_RM_L4.docx</span><span class="fchip">M2_RM_L5.docx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span></span><span class="rwd-count">3 files</span></summary><div class="fchips"><span class="fchip">Module2_Graded_Quiz.docx</span><span class="fchip">M2_PQ_L1_L2_L3.docx</span><span class="fchip">M2_PQ_L4_L5.docx</span></div></details></div></div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 3</span><span class="mcard-frac">3 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg ok" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">11 files</span></summary><div class="fchips"><span class="fchip">M3 INTRO.mp4</span><span class="fchip">M3_L1.mp4</span><span class="fchip">M3_L2.mp4</span><span class="fchip">M3_L3.mp4</span><span class="fchip">M3_L4.mp4</span><span class="fchip">M3_L5.mp4</span><span class="fchip">M3_L1.pptx</span><span class="fchip">M3_L2.pptx</span><span class="fchip">M3_L3.pptx</span><span class="fchip">M3_L4.pptx</span><span class="fchip">M3_L5.pptx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">6 files</span></summary><div class="fchips"><span class="fchip">M3_RM_L1.docx</span><span class="fchip">M3_RM_L2.docx</span><span class="fchip">M3_RM_L3.docx</span><span class="fchip">M3_RM_L4.1.docx</span><span class="fchip">M3_RM_L4.2.docx</span><span class="fchip">M3_RM_L5.docx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span></span><span class="rwd-count">3 files</span></summary><div class="fchips"><span class="fchip">Module3_Graded_Quiz.docx</span><span class="fchip">M3_PQ_L1_L2_L3.docx</span><span class="fchip">M3_PQ_L4_L5.docx</span></div></details></div></div><div class="nonconform">+2 files not matching convention</div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 4</span><span class="mcard-frac">2 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg miss" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">8 files</span></summary><div class="fchips"><span class="fchip">M4_L3.mp4</span><span class="fchip">M4_SL_L1. Vector Representations.pptx</span><span class="fchip">M4_SL_L2. Dense Vectors.pptx</span><span class="fchip">M4_SL_L3. Word2Vec.pptx</span><span class="fchip">M4_SL_L4. Cbow.pptx</span><span class="fchip">M4_SL_L5. Glove.pptx</span><span class="fchip">M4_SL_L6.Vectors-Fastext.pptx</span><span class="fchip">M4_SL_L7. Vectors- Elmo.pptx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">7 files</span></summary><div class="fchips"><span class="fchip">M4_RM_L1 Vector Representations.docx</span><span class="fchip">M4_RM_L2 Dense Vector representation.docx</span><span class="fchip">M4_RM_L3 Word2Vec.docx</span><span class="fchip">M4_RM_L4 CBOW.docx</span><span class="fchip">M4_RM_L5 Glove 2014.docx</span><span class="fchip">M4_RM_L6 FasText 2017.docx</span><span class="fchip">M4_RM_L7 Elmo 2019.docx</span></div></details></div></div><div class="rwd-row"><span class="dot"></span><div class="rwd-body"><div class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span> <span class="rwd-count">0</span></div><div class="rwd-dash">&mdash;</div></div></div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 5</span><span class="mcard-frac">2 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg miss" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">4 files</span></summary><div class="fchips"><span class="fchip">M5_SL_L1.NN and NLP.pptx</span><span class="fchip">M5_SL_L2. RNN and NLP.pptx</span><span class="fchip">M5_SL_L3. LM and RNN.pptx</span><span class="fchip">M5_SL_L4. Sequence to Sequence.pptx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">4 files</span></summary><div class="fchips"><span class="fchip">M5_RM_L1.NN and NLP.docx</span><span class="fchip">M5_RM_L2.RNN and NLP.docx</span><span class="fchip">M5_RM_L3. RNNs and Language Models.docx</span><span class="fchip">M5_RM_L4. RNN sequence models.docx</span></div></details></div></div><div class="rwd-row"><span class="dot"></span><div class="rwd-body"><div class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span> <span class="rwd-count">0</span></div><div class="rwd-dash">&mdash;</div></div></div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 6</span><span class="mcard-frac">2 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg miss" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">10 files</span></summary><div class="fchips"><span class="fchip">M6_SL_L1. Attention.pptx</span><span class="fchip">M6_SL_L2. SelfATTN.pptx</span><span class="fchip">M6_SL_L3. Transformers Building block.pptx</span><span class="fchip">M6_SL_L4 Transformers Pretraining.pptx</span><span class="fchip">M6_SL_L5. Subword tokenization.pptx</span><span class="fchip">M6_SL_L6.Subword Tokenization BPE.pptx</span><span class="fchip">M6_SL_L7. Wordpiece Tokenization.pptx</span><span class="fchip">M6_SL_L8.Unigram based Tokenization.pptx</span><span class="fchip">M6_SL_L9. Multilingual model.pptx</span><span class="fchip">M6_SL_L10__PyTorch_NLP.pptx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">10 files</span></summary><div class="fchips"><span class="fchip">M6_RM_L1. Attention.docx</span><span class="fchip">M6_RM_L2. SelfATTN.docx</span><span class="fchip">M6_RM_L3. Transformers Building block.docx</span><span class="fchip">M6_RM_L4 Transformers Pretraining.docx</span><span class="fchip">M6_RM_L5. Subword tokenization.docx</span><span class="fchip">M6_RM_L6.Subword Tokenization BPE.docx</span><span class="fchip">M6_RM_L7. Wordpiece.docx</span><span class="fchip">M6_RM_L8.Unigram Modelling.docx</span><span class="fchip">M6_RM_L9. Multilingual model for MT.docx</span><span class="fchip">M6_RM_L10__PyTorch_NLP.docx</span></div></details></div></div><div class="rwd-row"><span class="dot"></span><div class="rwd-body"><div class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span> <span class="rwd-count">0</span></div><div class="rwd-dash">&mdash;</div></div></div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 7</span><span class="mcard-frac">1 of 3 submitted</span></div><div class="segbar"><div class="seg miss" title="Watch (slides/videos): missing" aria-label="Watch (slides/videos): missing">Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg miss" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div></div><div class="rwd-row"><span class="dot"></span><div class="rwd-body"><div class="rwd-label">Watch <span class="rwd-hint">slides/videos</span> <span class="rwd-count">0</span></div><div class="rwd-dash">&mdash;</div></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">8 files</span></summary><div class="fchips"><span class="fchip">M7_RM_L1. LLM Introduction.docx</span><span class="fchip">M7_RM_L2. LLM family.docx</span><span class="fchip">M7_RM_L3.LLM Benchmark and Metrics.docx</span><span class="fchip">M7_RM_L4. PEFT.docx</span><span class="fchip">M7_RM_L5. LLM InstructionTuning.docx</span><span class="fchip">M7_RM_L6.Scaling laws.docx</span><span class="fchip">M7_RM_L7.RAG.docx</span><span class="fchip">M7_RM_L8. Advanced RAG.docx</span></div></details></div></div><div class="rwd-row"><span class="dot"></span><div class="rwd-body"><div class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span> <span class="rwd-count">0</span></div><div class="rwd-dash">&mdash;</div></div></div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 8</span><span class="mcard-frac">2 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg miss" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">8 files</span></summary><div class="fchips"><span class="fchip">M8_SL_L1.QA Introduction.pptx</span><span class="fchip">M8_SL_L2.QA - BiDAF.pptx</span><span class="fchip">M8_SL_L3.QA - BERT and QA.pptx</span><span class="fchip">M8_SL_L4.QA - Open domain.pptx</span><span class="fchip">M8_SL_L5.Dialogue Systems Intro.pptx</span><span class="fchip">M8_SL_L6.Dialogue State Arch.pptx</span><span class="fchip">M8_SL_L7 Chatbot.pptx</span><span class="fchip">M8_SL_L8.Chatbot with RHLF.pptx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">8 files</span></summary><div class="fchips"><span class="fchip">M8_RM_L1.Introduction to QA.docx</span><span class="fchip">M8_RM_L2. BiDafQA.docx</span><span class="fchip">M8_RM_L3.BERT and QA.docx</span><span class="fchip">M8_RM_L4. Opendomain QA.docx</span><span class="fchip">M8_RM_L5. Introduction to Dialouge systems.docx</span><span class="fchip">M8_RM_L6.Dialogue system Architecture.docx</span><span class="fchip">M8_RM_L7. Chatbot.docx</span><span class="fchip">M8_RM_L8. Chatbot with RHLF.docx</span></div></details></div></div><div class="rwd-row"><span class="dot"></span><div class="rwd-body"><div class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span> <span class="rwd-count">0</span></div><div class="rwd-dash">&mdash;</div></div></div></div></div></section><section class="course" id="dl" style="--c:var(--c-dl)"><div class="course-head"><span class="course-init">721 DL</span><span class="course-faculty">Dr. A / Dr. S</span></div><div class="module-grid"><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 1</span><span class="mcard-frac">2 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg miss" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">1 files</span></summary><div class="fchips"><span class="fchip">M1_L2 Biological vs Artificial Neuron (JLX rebuild - PREVIEW video zone).pdf</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">1 files</span></summary><div class="fchips"><span class="fchip">M1 RM L1 Lecture Notes on Deep learning.docx</span></div></details></div></div><div class="rwd-row"><span class="dot"></span><div class="rwd-body"><div class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span> <span class="rwd-count">0</span></div><div class="rwd-dash">&mdash;</div></div></div><div class="nonconform">+1 files not matching convention</div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 2</span><span class="mcard-frac">0 of 3 submitted</span></div><div class="segbar"><div class="seg miss" title="Watch (slides/videos): missing" aria-label="Watch (slides/videos): missing">Watch</div><div class="seg miss" title="Read (reading material): missing" aria-label="Read (reading material): missing">Read</div><div class="seg miss" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div></div><div class="rwd-row"><span class="dot"></span><div class="rwd-body"><div class="rwd-label">Watch <span class="rwd-hint">slides/videos</span> <span class="rwd-count">0</span></div><div class="rwd-dash">&mdash;</div></div></div><div class="rwd-row"><span class="dot"></span><div class="rwd-body"><div class="rwd-label">Read <span class="rwd-hint">reading material</span> <span class="rwd-count">0</span></div><div class="rwd-dash">&mdash;</div></div></div><div class="rwd-row"><span class="dot"></span><div class="rwd-body"><div class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span> <span class="rwd-count">0</span></div><div class="rwd-dash">&mdash;</div></div></div><div class="nonconform">+12 files not matching convention</div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 5</span><span class="mcard-frac">3 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg ok" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">5 files</span></summary><div class="fchips"><span class="fchip">M5-L1-L5-Model-Evaluation.pptx</span><span class="fchip">M5_L1_Train_Dev_Test_Splits.pptx</span><span class="fchip">M5_L2_Evaluation_Metrics_Click_Reveal.pptx</span><span class="fchip">M5_L3_Error_Analysis.pptx</span><span class="fchip">M5_L4_Stacking_Multitask_Ensemble_Appear_Animations.pptx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">6 files</span></summary><div class="fchips"><span class="fchip">M5 RM Model Evaluation Lecture Notes.docx</span><span class="fchip">M5_RM_L0-Model_Evaluation_Introduction.docx</span><span class="fchip">M5_RM_L1_Train_Dev_Test_Data_and_Splits.docx</span><span class="fchip">M5_RM_L2_Evaluation metrics.docx</span><span class="fchip">M5_RM_L3_Error_Analysis_and_Avoidable_Bias.docx</span><span class="fchip">M5_RM_L4_Stacking_Multitask_and_Ensemble_Learning.docx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span></span><span class="rwd-count">8 files</span></summary><div class="fchips"><span class="fchip">M5-L1_Practice_Quiz-1-30.txt</span><span class="fchip">M5-L1-Final_Assessment_Quiz-31-50.txt</span><span class="fchip">M5-L2_Practice_Quiz-1-30.txt</span><span class="fchip">M5-L2-Final_Assessment_Quiz-31-50.txt</span><span class="fchip">M5_L3-Practice_Quiz-1-30.txt</span><span class="fchip">M5_L3_Final_Assessment_Quiz-31-50.txt</span><span class="fchip">M5_L4_Practice_Quiz-1-30.txt</span><span class="fchip">M5_L4_Final_Assessment_Quiz-31-50.txt</span></div></details></div></div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 6</span><span class="mcard-frac">3 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg ok" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">5 files</span></summary><div class="fchips"><span class="fchip">M6_L1CNN.pptx</span><span class="fchip">M6_L2Parameter.pptx</span><span class="fchip">M6_L3PretrainedModel.pptx</span><span class="fchip">M6_L4YOLO.pptx</span><span class="fchip">M6_L5TransferLearning.pptx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">6 files</span></summary><div class="fchips"><span class="fchip">M6 RM CNN Lecture Notes.docx</span><span class="fchip">M6_RM_L1.docx</span><span class="fchip">M6_RM_L2.docx</span><span class="fchip">M6_RM_L3.docx</span><span class="fchip">M6_RM_L4.docx</span><span class="fchip">M6_RM_L5.docx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span></span><span class="rwd-count">10 files</span></summary><div class="fchips"><span class="fchip">M6_L1_Practice_Quiz-1-30.txt</span><span class="fchip">M6_L1_Final_Assessment_Quiz-31-50.txt</span><span class="fchip">M6_L2_Practice_Quiz-1-30.txt</span><span class="fchip">M6_L2_Final_Assessment_Quiz-31-50.txt</span><span class="fchip">M6_L3_Practice_Quiz-1-30.txt</span><span class="fchip">M6_L3_Final_Assessment_Quiz-31-50.txt</span><span class="fchip">M6_L4_Practice_Quiz-1-30.txt</span><span class="fchip">M6_L4_Final_Assessment_Quiz-31-50.txt</span><span class="fchip">M6_L5_Practice_Quiz-1-30.txt</span><span class="fchip">M6_L5_Final_Assessment_Quiz-31-50.txt</span></div></details></div></div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 7</span><span class="mcard-frac">3 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg ok" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">5 files</span></summary><div class="fchips"><span class="fchip">M7_L1SequentialRNN.pptx</span><span class="fchip">M7_L2LSTM.pptx</span><span class="fchip">M7_L3Attention.pptx</span><span class="fchip">M7_L4Transformer.pptx</span><span class="fchip">M7_L5NLPtask.pptx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">6 files</span></summary><div class="fchips"><span class="fchip">M7 RM RNN NLP Lecture Notes.docx</span><span class="fchip">L1_Sequential_Data_and_RNNs.docx</span><span class="fchip">L2_LSTM_and_GRU.docx</span><span class="fchip">L3_Attention.docx</span><span class="fchip">L4_Transformers.docx</span><span class="fchip">L5_NLP_Tasks_and_Case_Studies.docx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span></span><span class="rwd-count">10 files</span></summary><div class="fchips"><span class="fchip">M7_L1_Practice_Quiz-1-30.txt</span><span class="fchip">M7_L1_Final_Assessment_Quiz-31-50.txt</span><span class="fchip">M7_L2_Practice_Quiz-1-30.txt</span><span class="fchip">M7_L2_Final_Assessment_Quiz-31-50.txt</span><span class="fchip">M7_L3_Practice_Quiz-1-30.txt</span><span class="fchip">M7_L3_Final_Assessment_Quiz-31-50.txt</span><span class="fchip">M7_L4_Practice_Quiz-1-30.txt</span><span class="fchip">M7_L4_Final_Assessment_Quiz-31-50.txt</span><span class="fchip">M7_L5_Practice_Quiz-1-30.txt</span><span class="fchip">M7_L5_Final_Assessment_Quiz-31-50.txt</span></div></details></div></div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 8</span><span class="mcard-frac">3 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg ok" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">4 files</span></summary><div class="fchips"><span class="fchip">M8_L1_Autoencoders.pptx</span><span class="fchip">M8_L2_variationalAutoencoder.pptx</span><span class="fchip">M8_L3_GANs.pptx</span><span class="fchip">M8_L4_GNNs.pptx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">5 files</span></summary><div class="fchips"><span class="fchip">M8 RM Advanced Architectures Lecture Notes.docx</span><span class="fchip">M8_L1_Autoencoders.docx</span><span class="fchip">M8_L2_Variational_Autoencoders.docx</span><span class="fchip">M8_L3_GANs_DCGAN_and_Conditional_GANs.docx</span><span class="fchip">M8_L4_Graph_Neural_Networks_and_GCNs.docx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span></span><span class="rwd-count">8 files</span></summary><div class="fchips"><span class="fchip">M8_L1_Practice_Quiz-1-30.txt</span><span class="fchip">M8_L1_Final_Assessment_Quiz-31-50.txt</span><span class="fchip">M8_L2_Practice_Quiz-1-30.txt</span><span class="fchip">M8_L2_Final_Assessment_Quiz-31-50.txt</span><span class="fchip">M8_L3_Practice_Quiz-1-30.txt</span><span class="fchip">M8_L3_Final_Assessment_Quiz-31-50.txt</span><span class="fchip">M8_L4_Practice_Quiz-1-30.txt</span><span class="fchip">M8_L4_Final_Assessment_Quiz-31-50.txt</span></div></details></div></div></div></div></section><section class="course" id="fl" style="--c:var(--c-fl)"><div class="course-head"><span class="course-init">724 FL</span><span class="course-faculty">Dr. J</span></div><div class="module-grid"><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 0</span><span class="mcard-frac">0 of 3 submitted</span></div><div class="segbar"><div class="seg miss" title="Watch (slides/videos): missing" aria-label="Watch (slides/videos): missing">Watch</div><div class="seg miss" title="Read (reading material): missing" aria-label="Read (reading material): missing">Read</div><div class="seg miss" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div></div><div class="rwd-row"><span class="dot"></span><div class="rwd-body"><div class="rwd-label">Watch <span class="rwd-hint">slides/videos</span> <span class="rwd-count">0</span></div><div class="rwd-dash">&mdash;</div></div></div><div class="rwd-row"><span class="dot"></span><div class="rwd-body"><div class="rwd-label">Read <span class="rwd-hint">reading material</span> <span class="rwd-count">0</span></div><div class="rwd-dash">&mdash;</div></div></div><div class="rwd-row"><span class="dot"></span><div class="rwd-body"><div class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span> <span class="rwd-count">0</span></div><div class="rwd-dash">&mdash;</div></div></div><div class="nonconform">+3 files not matching convention</div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 1</span><span class="mcard-frac">2 of 3 submitted</span></div><div class="segbar"><div class="seg miss" title="Watch (slides/videos): missing" aria-label="Watch (slides/videos): missing">Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg ok" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div></div><div class="rwd-row"><span class="dot"></span><div class="rwd-body"><div class="rwd-label">Watch <span class="rwd-hint">slides/videos</span> <span class="rwd-count">0</span></div><div class="rwd-dash">&mdash;</div></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">7 files</span></summary><div class="fchips"><span class="fchip">M1 RM L1.pdf</span><span class="fchip">M1 RM L2.pdf</span><span class="fchip">M1 RM L3.pdf</span><span class="fchip">M1 RM L4.pdf</span><span class="fchip">M1 RM L5.pdf</span><span class="fchip">M1 RM L6.pdf</span><span class="fchip">M1 Extra RM 1.pdf</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span></span><span class="rwd-count">9 files</span></summary><div class="fchips"><span class="fchip">M1 L1 Quiz</span><span class="fchip">M1 L1 Assessment Quiz.odt</span><span class="fchip">M1 L2 Assessment Quiz.odt</span><span class="fchip">M1 L3 Assessment Quiz.odt</span><span class="fchip">M1 L4 Assessment Quiz.odt</span><span class="fchip">M1 L5 Assessment Quiz.odt</span><span class="fchip">M1 L6 Assessment Quiz.odt</span><span class="fchip">M1 Practise Quiz.pdf</span><span class="fchip">M1 Assignment.pdf</span></div></details></div></div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 2</span><span class="mcard-frac">3 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg ok" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">6 files</span></summary><div class="fchips"><span class="fchip">M2 L1 Slide.pptx</span><span class="fchip">M2 L2 Slide.pptx</span><span class="fchip">M2 L3 Slide.pptx</span><span class="fchip">M2 L4 Slide.pptx</span><span class="fchip">M2 L5 Slide.pptx</span><span class="fchip">M2 L6 Slide.pptx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">11 files</span></summary><div class="fchips"><span class="fchip">M2 RM L1.pdf</span><span class="fchip">M2 RM L2.pdf</span><span class="fchip">M2 RM L3.pdf</span><span class="fchip">M2 RM L4.pdf</span><span class="fchip">M2 RM L5.pdf</span><span class="fchip">M2 RM L6.pdf</span><span class="fchip">M2 extra RM 1.pdf</span><span class="fchip">M2 extra RM 2.pdf</span><span class="fchip">M2 extra RM 3.pdf</span><span class="fchip">M2 extra RM 4.pdf</span><span class="fchip">M2 extra RM 5.pdf</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span></span><span class="rwd-count">8 files</span></summary><div class="fchips"><span class="fchip">M2 L1 Assessment Quiz.odt</span><span class="fchip">M2 L2 Assessment Quiz.odt</span><span class="fchip">M2 L3 Assessment Quiz.odt</span><span class="fchip">M2 L4 Assessment Quiz.odt</span><span class="fchip">M2 L5 Assessment Quiz.odt</span><span class="fchip">M2 L6 Assessment Quiz.odt</span><span class="fchip">M2 Assignment.pdf</span><span class="fchip">M2 Practise Quiz.pdf</span></div></details></div></div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 3</span><span class="mcard-frac">3 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg ok" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">4 files</span></summary><div class="fchips"><span class="fchip">M3 L1 Slide.pptx</span><span class="fchip">M3 L2 Slide.pptx</span><span class="fchip">M3 L3 Slide.pptx</span><span class="fchip">M3 L4 Slide.pptx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">6 files</span></summary><div class="fchips"><span class="fchip">M3 RM L1.pdf</span><span class="fchip">M3 RM L2.pdf</span><span class="fchip">M3 RM L3.pdf</span><span class="fchip">M3 RM L4.pdf</span><span class="fchip">M3 Extra RM 1.pdf</span><span class="fchip">M3 Extra RM 2.pdf</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span></span><span class="rwd-count">6 files</span></summary><div class="fchips"><span class="fchip">M3 L1 Assessment Quiz.odt</span><span class="fchip">M3 L2 Assessment Quiz.odt</span><span class="fchip">M3 L3 Assessment Quiz.odt</span><span class="fchip">M3 L4 Assessment Quiz.odt</span><span class="fchip">M3 Assignment.pdf</span><span class="fchip">M3 Practise Quiz.pdf</span></div></details></div></div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 4</span><span class="mcard-frac">3 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg ok" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">5 files</span></summary><div class="fchips"><span class="fchip">M4 L1 Slide.pptx</span><span class="fchip">M4 L2 Slide.pptx</span><span class="fchip">M4 L3 Slide.pptx</span><span class="fchip">M4 L4 Slide.pptx</span><span class="fchip">M4 L5 Slide.pptx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">6 files</span></summary><div class="fchips"><span class="fchip">M4 RM L1.pdf</span><span class="fchip">M4 RM L2.pdf</span><span class="fchip">M4 RM L3.pdf</span><span class="fchip">M4 RM L4.pdf</span><span class="fchip">M4 RM L5.pdf</span><span class="fchip">M4 extra RM 1.pdf</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span></span><span class="rwd-count">7 files</span></summary><div class="fchips"><span class="fchip">M4 L1 Assessment Quiz.odt</span><span class="fchip">M4 L2 Assessment Quiz.odt</span><span class="fchip">M4 L3 Assessment Quiz.odt</span><span class="fchip">M4 L4 Assessment Quiz.odt</span><span class="fchip">M4 L5 Assessment Quiz.odt</span><span class="fchip">M4 Assignment.pdf</span><span class="fchip">M4 Practise Quiz.pdf</span></div></details></div></div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 5</span><span class="mcard-frac">3 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg ok" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">4 files</span></summary><div class="fchips"><span class="fchip">M5 L1 Slide.pptx</span><span class="fchip">M5 L2 Slide.pptx</span><span class="fchip">M5 L3 Slide.pptx</span><span class="fchip">M5 L4 Slide.pptx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">5 files</span></summary><div class="fchips"><span class="fchip">M5 RM L1.pdf</span><span class="fchip">M5 RM L2.pdf</span><span class="fchip">M5 RM L3.pdf</span><span class="fchip">M5 RM L4.pdf</span><span class="fchip">M5 Extra RM 1.pdf</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span></span><span class="rwd-count">6 files</span></summary><div class="fchips"><span class="fchip">M5 L1 Assessment Quiz.odt</span><span class="fchip">M5 L2 Assessment Quiz.odt</span><span class="fchip">M5 L3 Assessment Quiz.odt</span><span class="fchip">M5 L4 Assessment Quiz.odt</span><span class="fchip">M5 Assignment.pdf</span><span class="fchip">M5 Practise Quiz.pdf</span></div></details></div></div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 6</span><span class="mcard-frac">3 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg ok" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">5 files</span></summary><div class="fchips"><span class="fchip">M6 L1 Slide.pptx</span><span class="fchip">M6 L2 Slide.pptx</span><span class="fchip">M6 L3 Slide.pptx</span><span class="fchip">M6 L4 Slide.pptx</span><span class="fchip">M6 L5 Slide.pptx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">5 files</span></summary><div class="fchips"><span class="fchip">M6 RM L1.pdf</span><span class="fchip">M6 RM L2.pdf</span><span class="fchip">M6 RM L3.pdf</span><span class="fchip">M6 RM L4.pdf</span><span class="fchip">M6 RM L5.pdf</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span></span><span class="rwd-count">11 files</span></summary><div class="fchips"><span class="fchip">M6 L1 Assessment Quiz.odt</span><span class="fchip">M6 L2 Assessment Quiz.odt</span><span class="fchip">M6 L3 Assessment Quiz.odt</span><span class="fchip">M6 L4 Assessment Quiz.odt</span><span class="fchip">M6 L5 Assessment Quiz.odt</span><span class="fchip">M6 Assignment.pdf</span><span class="fchip">M6 Practise Quiz.pdf</span><span class="fchip">M7 L1 Assessment Quiz.odt</span><span class="fchip">M7 L2 Assessment Quiz.odt</span><span class="fchip">M7 L3 Assessment Quiz.odt</span><span class="fchip">M7 L4 Assessment Quiz.odt</span></div></details></div></div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 7</span><span class="mcard-frac">3 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg ok" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">4 files</span></summary><div class="fchips"><span class="fchip">M7 L1 Slide.pptx</span><span class="fchip">M7 L2 Slide.pptx</span><span class="fchip">M7 L3 Slide.pptx</span><span class="fchip">M7 L4 Slide.pptx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">5 files</span></summary><div class="fchips"><span class="fchip">M7 RM L1.pdf</span><span class="fchip">M7 RM L2.pdf</span><span class="fchip">M7 RM L3.pdf</span><span class="fchip">M7 RM L4.pdf</span><span class="fchip">M7 Extra RM 1.pdf</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span></span><span class="rwd-count">6 files</span></summary><div class="fchips"><span class="fchip">M7 L1 Assessment Quiz.pdf</span><span class="fchip">M7 L2 Assessment Quiz.pdf</span><span class="fchip">M7 L3 Assessment Quiz.pdf</span><span class="fchip">M7 L4 Assessment Quiz.pdf</span><span class="fchip">M7 Assignment.pdf</span><span class="fchip">M7 Practise Quiz.pdf</span></div></details></div></div></div><div class="mcard"><div class="mcard-head"><span class="mcard-title">Module 8</span><span class="mcard-frac">3 of 3 submitted</span></div><div class="segbar"><div class="seg ok" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="seg ok" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="seg ok" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Watch <span class="rwd-hint">slides/videos</span></span><span class="rwd-count">3 files</span></summary><div class="fchips"><span class="fchip">M8 L1 Slide.pptx</span><span class="fchip">M8 L2 Slide.pptx</span><span class="fchip">M8 L3 Slide.pptx</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Read <span class="rwd-hint">reading material</span></span><span class="rwd-count">7 files</span></summary><div class="fchips"><span class="fchip">M8 RM L1.pdf</span><span class="fchip">M8 RM L2.pdf</span><span class="fchip">M8 RM L3.pdf</span><span class="fchip">M8 Extra RM 1.pdf</span><span class="fchip">M8 Extra RM 2.pdf</span><span class="fchip">M8 Extra RM 3.pdf</span><span class="fchip">M8 Extra RM 4.pdf</span></div></details></div></div><div class="rwd-row"><span class="dot filled"></span><div class="rwd-body"><details class="rwd-details"><summary><span class="rwd-label">Do <span class="rwd-hint">activities/quizzes/practice</span></span><span class="rwd-count">5 files</span></summary><div class="fchips"><span class="fchip">M8 L1 Assessment Quiz.odt</span><span class="fchip">M8 L2 Assessment Quiz.odt</span><span class="fchip">M8 L3 Assessment Quiz.odt</span><span class="fchip">M8 Assignment.pdf</span><span class="fchip">M8 Practise Quiz.pdf</span></div></details></div></div></div></div></section>
-
-</main>
-
+  <div class="boxrow">
+    
+<div class="cbox" style="--c:var(--c-cv)">
+  <div class="cbox-label">722 CV</div>
+  <div class="cbox-split">Dr. S M1-8</div>
+  <div class="cbox-big">6 of 32 submitted</div>
+  <div class="cbox-bars"><div class="bar-row"><span class="bar-label">Watch</span><span class="bar-track"><span class="bar-fill amber" style="width:38%"></span></span><span class="bar-frac">3/8</span></div><div class="bar-row"><span class="bar-label">Read</span><span class="bar-track"><span class="bar-fill amber" style="width:38%"></span></span><span class="bar-frac">3/8</span></div><div class="bar-row"><span class="bar-label">Do</span><span class="bar-track"><span class="bar-fill red" style="width:0%"></span></span><span class="bar-frac">0/8</span></div><div class="bar-row"><span class="bar-label">Rec</span><span class="bar-track"><span class="bar-fill red" style="width:0%"></span></span><span class="bar-frac">0/8</span></div></div>
+  <div class="box-missing">Modules 5, 6, 7, 8 not started</div>
+</div>
+<div class="cbox" style="--c:var(--c-dl)">
+  <div class="cbox-label">721 DL</div>
+  <div class="cbox-split">Dr. A M1-4 · Dr. S M5-8</div>
+  <div class="cbox-big">14 of 32 submitted</div>
+  <div class="cbox-bars"><div class="bar-row"><span class="bar-label">Watch</span><span class="bar-track"><span class="bar-fill amber" style="width:62%"></span></span><span class="bar-frac">5/8</span></div><div class="bar-row"><span class="bar-label">Read</span><span class="bar-track"><span class="bar-fill amber" style="width:62%"></span></span><span class="bar-frac">5/8</span></div><div class="bar-row"><span class="bar-label">Do</span><span class="bar-track"><span class="bar-fill amber" style="width:50%"></span></span><span class="bar-frac">4/8</span></div><div class="bar-row"><span class="bar-label">Rec</span><span class="bar-track"><span class="bar-fill red" style="width:0%"></span></span><span class="bar-frac">0/8</span></div></div>
+  <div class="box-missing">Modules 3, 4 not started</div>
+</div>
+<div class="cbox" style="--c:var(--c-nlp)">
+  <div class="cbox-label">723 NLP</div>
+  <div class="cbox-split">Dr. S1 M1-3 · Dr. S2 M4-8</div>
+  <div class="cbox-big">22 of 32 submitted</div>
+  <div class="cbox-bars"><div class="bar-row"><span class="bar-label">Watch</span><span class="bar-track"><span class="bar-fill amber" style="width:88%"></span></span><span class="bar-frac">7/8</span></div><div class="bar-row"><span class="bar-label">Read</span><span class="bar-track"><span class="bar-fill ok" style="width:100%"></span></span><span class="bar-frac">8/8</span></div><div class="bar-row"><span class="bar-label">Do</span><span class="bar-track"><span class="bar-fill amber" style="width:38%"></span></span><span class="bar-frac">3/8</span></div><div class="bar-row"><span class="bar-label">Rec</span><span class="bar-track"><span class="bar-fill amber" style="width:50%"></span></span><span class="bar-frac">4/8</span></div></div>
+  
+</div>
+<div class="cbox" style="--c:var(--c-fl)">
+  <div class="cbox-label">724 FL</div>
+  <div class="cbox-split">Dr. J M1-8</div>
+  <div class="cbox-big">25 of 32 submitted</div>
+  <div class="cbox-bars"><div class="bar-row"><span class="bar-label">Watch</span><span class="bar-track"><span class="bar-fill ok" style="width:100%"></span></span><span class="bar-frac">8/8</span></div><div class="bar-row"><span class="bar-label">Read</span><span class="bar-track"><span class="bar-fill ok" style="width:100%"></span></span><span class="bar-frac">8/8</span></div><div class="bar-row"><span class="bar-label">Do</span><span class="bar-track"><span class="bar-fill ok" style="width:100%"></span></span><span class="bar-frac">8/8</span></div><div class="bar-row"><span class="bar-label">Rec</span><span class="bar-track"><span class="bar-fill amber" style="width:12%"></span></span><span class="bar-frac">1/8</span></div></div>
+  
+</div>
+  </div>
+  <div class="columns">
+    
+<section class="col" id="course-cv" style="--c:var(--c-cv)">
+  <div class="col-head">722 CV</div>
+  <div class="col-modules">
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 1</span>
+          <span class="owner-badge">Dr. S</span>
+          
+          <span class="msum-count">2 of 4</span>
+        </div>
+        <div class="msum-stmt">No Do or Rec yet</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-off" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">3 files</span></div>
+    <div class="chips"><span class="chip">M1-L1</span><span class="chip">M1-L3</span><span class="chip">M1-L4</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">3 files</span></div>
+    <div class="chips"><span class="chip">M1-L1-RM1_New.docx</span><span class="chip">M1-L4-RM.docx</span><span class="chip">M1_L3_RM.docx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 2</span>
+          <span class="owner-badge">Dr. S</span>
+          
+          <span class="msum-count">2 of 4</span>
+        </div>
+        <div class="msum-stmt">No Do or Rec yet</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-off" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">4 files</span></div>
+    <div class="chips"><span class="chip">M2_L1.pptx</span><span class="chip">M2-L2-.pptx</span><span class="chip">M2-L4.pptx</span><span class="chip">M2-L3.pptx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">4 files</span></div>
+    <div class="chips"><span class="chip">M2_RM_L1.docx</span><span class="chip">M2-RM-L4.docx</span><span class="chip">M2-RM-L3.docx</span><span class="chip">M2-RM-L2.docx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 3</span>
+          <span class="owner-badge">Dr. S</span>
+          
+          <span class="msum-count">2 of 4</span>
+        </div>
+        <div class="msum-stmt">No Do or Rec yet</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-off" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">5 files</span></div>
+    <div class="chips"><span class="chip">M3-L1.pptx</span><span class="chip">M3-L2.pptx</span><span class="chip">M3-L3.pptx</span><span class="chip">M3-L4.pptx</span><span class="chip">M3-L5.pptx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">5 files</span></div>
+    <div class="chips"><span class="chip">M3-RM-L1.docx</span><span class="chip">M3-RM-L2.docx</span><span class="chip">M3-RM-L3.docx</span><span class="chip">M3-RM-L4.docx</span><span class="chip">M3-RM-L5.docx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard mcard-empty">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 4</span>
+          <span class="owner-badge">Dr. S</span>
+          
+          <span class="msum-count">0 of 4</span>
+        </div>
+        <div class="msum-stmt">Nothing submitted yet</div>
+        <div class="pieces"><div class="piece piece-off" title="Watch (slides/videos): missing" aria-label="Watch (slides/videos): missing">Watch</div><div class="piece piece-off" title="Read (reading material): missing" aria-label="Read (reading material): missing">Read</div><div class="piece piece-off" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard mcard-empty">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 5</span>
+          <span class="owner-badge">Dr. S</span>
+          
+          <span class="msum-count">0 of 4</span>
+        </div>
+        <div class="msum-stmt">No folder in Drive yet</div>
+        <div class="pieces"><div class="piece piece-off" title="Watch (slides/videos): missing" aria-label="Watch (slides/videos): missing">Watch</div><div class="piece piece-off" title="Read (reading material): missing" aria-label="Read (reading material): missing">Read</div><div class="piece piece-off" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard mcard-empty">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 6</span>
+          <span class="owner-badge">Dr. S</span>
+          
+          <span class="msum-count">0 of 4</span>
+        </div>
+        <div class="msum-stmt">No folder in Drive yet</div>
+        <div class="pieces"><div class="piece piece-off" title="Watch (slides/videos): missing" aria-label="Watch (slides/videos): missing">Watch</div><div class="piece piece-off" title="Read (reading material): missing" aria-label="Read (reading material): missing">Read</div><div class="piece piece-off" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard mcard-empty">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 7</span>
+          <span class="owner-badge">Dr. S</span>
+          
+          <span class="msum-count">0 of 4</span>
+        </div>
+        <div class="msum-stmt">No folder in Drive yet</div>
+        <div class="pieces"><div class="piece piece-off" title="Watch (slides/videos): missing" aria-label="Watch (slides/videos): missing">Watch</div><div class="piece piece-off" title="Read (reading material): missing" aria-label="Read (reading material): missing">Read</div><div class="piece piece-off" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard mcard-empty">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 8</span>
+          <span class="owner-badge">Dr. S</span>
+          
+          <span class="msum-count">0 of 4</span>
+        </div>
+        <div class="msum-stmt">No folder in Drive yet</div>
+        <div class="pieces"><div class="piece piece-off" title="Watch (slides/videos): missing" aria-label="Watch (slides/videos): missing">Watch</div><div class="piece piece-off" title="Read (reading material): missing" aria-label="Read (reading material): missing">Read</div><div class="piece piece-off" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div>
+        
+      </div>
+    </details></div>
+</section>
+<section class="col" id="course-dl" style="--c:var(--c-dl)">
+  <div class="col-head">721 DL</div>
+  <div class="col-modules">
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 1</span>
+          <span class="owner-badge">Dr. A</span>
+          
+          <span class="msum-count">2 of 4</span>
+        </div>
+        <div class="msum-stmt">No Do or Rec yet</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-off" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">3 files</span></div>
+    <div class="chips"><span class="chip">M1_L1 Introduction to Deep Learning.pptx</span><span class="chip">M1_L2_Biological_Neuron_vs_Artificial_Neuron.pptx</span><span class="chip">M1_L2 Biological vs Artificial Neuron (JLX rebuild - PREVIEW video zone).pdf</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">1 file</span></div>
+    <div class="chips"><span class="chip">M1 RM L1 Lecture Notes on Deep learning.docx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div>
+        <div class="nonconform">1 file not matching naming convention</div>
+      </div>
+    </details>
+    <details class="mcard mcard-empty">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 2</span>
+          <span class="owner-badge">Dr. A</span>
+          
+          <span class="msum-count">0 of 4</span>
+        </div>
+        <div class="msum-stmt">Nothing submitted yet</div>
+        <div class="pieces"><div class="piece piece-off" title="Watch (slides/videos): missing" aria-label="Watch (slides/videos): missing">Watch</div><div class="piece piece-off" title="Read (reading material): missing" aria-label="Read (reading material): missing">Read</div><div class="piece piece-off" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div>
+        <div class="nonconform">11 files not matching naming convention</div>
+      </div>
+    </details>
+    <details class="mcard mcard-empty">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 3</span>
+          <span class="owner-badge">Dr. A</span>
+          
+          <span class="msum-count">0 of 4</span>
+        </div>
+        <div class="msum-stmt">No folder in Drive yet</div>
+        <div class="pieces"><div class="piece piece-off" title="Watch (slides/videos): missing" aria-label="Watch (slides/videos): missing">Watch</div><div class="piece piece-off" title="Read (reading material): missing" aria-label="Read (reading material): missing">Read</div><div class="piece piece-off" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard mcard-empty">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 4</span>
+          <span class="owner-badge">Dr. A</span>
+          
+          <span class="msum-count">0 of 4</span>
+        </div>
+        <div class="msum-stmt">No folder in Drive yet</div>
+        <div class="pieces"><div class="piece piece-off" title="Watch (slides/videos): missing" aria-label="Watch (slides/videos): missing">Watch</div><div class="piece piece-off" title="Read (reading material): missing" aria-label="Read (reading material): missing">Read</div><div class="piece piece-off" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 5</span>
+          <span class="owner-badge">Dr. S</span>
+          
+          <span class="msum-count">3 of 4</span>
+        </div>
+        <div class="msum-stmt">No Rec yet</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-on" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">1 file</span></div>
+    <div class="chips"><span class="chip">M5-L1-L5-Model-Evaluation.pptx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">6 files</span></div>
+    <div class="chips"><span class="chip">M5 RM Model Evaluation Lecture Notes.docx</span><span class="chip">M5_RM_L0-Model_Evaluation_Introduction.docx</span><span class="chip">M5_RM_L1_Train_Dev_Test_Data_and_Splits.docx</span><span class="chip">M5_RM_L2_Evaluation metrics.docx</span><span class="chip">M5_RM_L3_Error_Analysis_and_Avoidable_Bias.docx</span><span class="chip">M5_RM_L4_Stacking_Multitask_and_Ensemble_Learning.docx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">5 files</span></div>
+    <div class="chips"><span class="chip">M5-L1_Practice_Quiz-1-30.txt</span><span class="chip">M5_L4_Practice_Quiz-1-30.txt</span><span class="chip">M5_L4_Final_Assessment_Quiz-31-50.txt</span><span class="chip">M5_L3_Final_Assessment_Quiz-31-50.txt</span><span class="chip">M5_L3-Practice_Quiz-1-30.txt</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 6</span>
+          <span class="owner-badge">Dr. S</span>
+          
+          <span class="msum-count">3 of 4</span>
+        </div>
+        <div class="msum-stmt">No Rec yet</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-on" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">5 files</span></div>
+    <div class="chips"><span class="chip">M6_RM_L1.docx</span><span class="chip">M6_RM_L2.docx</span><span class="chip">M6_RM_L3.docx</span><span class="chip">M6_RM_L4.docx</span><span class="chip">M6_RM_L5.docx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">5 files</span></div>
+    <div class="chips"><span class="chip">M6_RM_L1.docx</span><span class="chip">M6_RM_L2.docx</span><span class="chip">M6_RM_L3.docx</span><span class="chip">M6_RM_L4.docx</span><span class="chip">M6_RM_L5.docx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">5 files</span></div>
+    <div class="chips"><span class="chip">M6_L5_Final_Assessment_Quiz-31-50.txt</span><span class="chip">M6_L5_Practice_Quiz-1-30.txt</span><span class="chip">M6_L4_Final_Assessment_Quiz-31-50.txt</span><span class="chip">M6_L4_Practice_Quiz-1-30.txt</span><span class="chip">M6_L3_Final_Assessment_Quiz-31-50.txt</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 7</span>
+          <span class="owner-badge">Dr. S</span>
+          
+          <span class="msum-count">3 of 4</span>
+        </div>
+        <div class="msum-stmt">No Rec yet</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-on" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">5 files</span></div>
+    <div class="chips"><span class="chip">M7_L1SequentialRNN.pptx</span><span class="chip">M7_L2LSTM.pptx</span><span class="chip">M7_L3Attention.pptx</span><span class="chip">M7_L4Transformer.pptx</span><span class="chip">M7_L5NLPtask.pptx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">1 file</span></div>
+    <div class="chips"><span class="chip">M7 RM RNN NLP Lecture Notes.docx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">5 files</span></div>
+    <div class="chips"><span class="chip">M7_L5_Final_Assessment_Quiz-31-50.txt</span><span class="chip">M7_L5_Practice_Quiz-1-30.txt</span><span class="chip">M7_L4_Final_Assessment_Quiz-31-50.txt</span><span class="chip">M7_L4_Practice_Quiz-1-30.txt</span><span class="chip">M7_L3_Final_Assessment_Quiz-31-50.txt</span></div>
+  </div>
+        <div class="nonconform">5 files not matching naming convention</div>
+      </div>
+    </details>
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 8</span>
+          <span class="owner-badge">Dr. S</span>
+          
+          <span class="msum-count">3 of 4</span>
+        </div>
+        <div class="msum-stmt">No Rec yet</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-on" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">8 files</span></div>
+    <div class="chips"><span class="chip">M8_L1_Autoencoders.pptx</span><span class="chip">M8_L2_variationalAutoencoder.pptx</span><span class="chip">M8_L3_GANs.pptx</span><span class="chip">M8_L4_GNNs.pptx</span><span class="chip">M8_L2_Variational_Autoencoders.docx</span><span class="chip">M8_L3_GANs_DCGAN_and_Conditional_GANs.docx</span><span class="chip">M8_L4_Graph_Neural_Networks_and_GCNs.docx</span><span class="chip">M8_L1_Autoencoders.docx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">1 file</span></div>
+    <div class="chips"><span class="chip">M8 RM Advanced Architectures Lecture Notes.docx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">5 files</span></div>
+    <div class="chips"><span class="chip">M8_L4_Final_Assessment_Quiz-31-50.txt</span><span class="chip">M8_L4_Practice_Quiz-1-30.txt</span><span class="chip">M8_L3_Practice_Quiz-1-30.txt</span><span class="chip">M8_L3_Final_Assessment_Quiz-31-50.txt</span><span class="chip">M8_L2_Final_Assessment_Quiz-31-50.txt</span></div>
+  </div>
+        
+      </div>
+    </details></div>
+</section>
+<section class="col" id="course-nlp" style="--c:var(--c-nlp)">
+  <div class="col-head">723 NLP</div>
+  <div class="col-modules">
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 1</span>
+          <span class="owner-badge">Dr. S1</span>
+          <span class="rec-badge">7 rec</span>
+          <span class="msum-count">4 of 4</span>
+        </div>
+        <div class="msum-stmt">All four present</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-on" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div><div class="piece piece-on" title="Rec (a filmed recording): submitted" aria-label="Rec (a filmed recording): submitted">&#10003; Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">7 files</span></div>
+    <div class="chips"><span class="chip chip-rec" title="to camera, 1920x1080, uploaded 2026-11-27">M1 INTRO <span class="chip-dur">2:21</span></span><span class="chip chip-rec" title="presenter over slides, 1920x1080, uploaded 2026-11-27">M1 L1 <span class="chip-dur">17:12</span></span><span class="chip chip-rec" title="presenter over slides, 1920x1080, uploaded 2026-11-27">M1 L2 <span class="chip-dur">15:03</span></span><span class="chip chip-rec" title="presenter over slides, 1920x1080, uploaded 2026-11-27">M1 L3 <span class="chip-dur">12:23</span></span><span class="chip chip-rec" title="presenter over slides, 1920x1080, uploaded 2026-11-27">M1 L4 <span class="chip-dur">10:14</span></span><span class="chip chip-rec" title="presenter over slides, 1920x1080, uploaded 2026-11-27">M1 L5 <span class="chip-dur">10:07</span></span><span class="chip chip-rec" title="presenter over slides, 1920x1080, uploaded 2026-11-27">M1 L6 <span class="chip-dur">14:22</span></span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">13 files</span></div>
+    <div class="chips"><span class="chip">M1_L1</span><span class="chip">M1_L2</span><span class="chip">M1_L3</span><span class="chip">M1_L4</span><span class="chip">M1_L5</span><span class="chip">M1_L6</span><span class="chip">M1 INTRO.mp4</span><span class="chip">M1_L1.mp4</span><span class="chip">M1_L2.mp4</span><span class="chip">M1_L3.mp4</span><span class="chip">M1_L4.mp4</span><span class="chip">M1_L5.mp4</span><span class="chip">M1_L6.mp4</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">5 files</span></div>
+    <div class="chips"><span class="chip">M1_RM_L1.docx</span><span class="chip">M1_RM_L2_L3.docx</span><span class="chip">M1_RM_L4.docx</span><span class="chip">M1_RM_L5.docx</span><span class="chip">M1_RM_L6.docx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">4 files</span></div>
+    <div class="chips"><span class="chip">M1_PQ_L1_L2.docx</span><span class="chip">M1_PQ_L3_L4.docx</span><span class="chip">M1_PQ_L5_L6.docx</span><span class="chip">Module1_Graded_Quiz.docx</span></div>
+  </div>
+        <div class="nonconform">1 file not matching naming convention</div>
+      </div>
+    </details>
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 2</span>
+          <span class="owner-badge">Dr. S1</span>
+          <span class="rec-badge">6 rec</span>
+          <span class="msum-count">4 of 4</span>
+        </div>
+        <div class="msum-stmt">All four present</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-on" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div><div class="piece piece-on" title="Rec (a filmed recording): submitted" aria-label="Rec (a filmed recording): submitted">&#10003; Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">6 files</span></div>
+    <div class="chips"><span class="chip chip-rec" title="to camera, 1920x1080, uploaded 2026-11-27">M2 INTRO <span class="chip-dur">2:10</span></span><span class="chip chip-rec" title="presenter over slides, 1920x1080, uploaded 2026-11-27">M2 L1 <span class="chip-dur">8:25</span></span><span class="chip chip-rec" title="presenter over slides, 1920x1080, uploaded 2026-11-27">M2 L2 <span class="chip-dur">5:22</span></span><span class="chip chip-rec" title="presenter over slides, 1920x1080, uploaded 2026-11-27">M2 L3 <span class="chip-dur">7:17</span></span><span class="chip chip-rec" title="presenter over slides, 1920x1080, uploaded 2026-11-27">M2 L4 <span class="chip-dur">6:18</span></span><span class="chip chip-rec" title="presenter over slides, 1920x1080, uploaded 2026-11-27">M2 L5 <span class="chip-dur">9:30</span></span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">11 files</span></div>
+    <div class="chips"><span class="chip">M2_L1</span><span class="chip">M2_L2</span><span class="chip">M2_L3</span><span class="chip">M2_L4</span><span class="chip">M2_L5</span><span class="chip">M2 INTRO.mp4</span><span class="chip">M2_L1.mp4</span><span class="chip">M2_L2.mp4</span><span class="chip">M2_L3.mp4</span><span class="chip">M2_L4.mp4</span><span class="chip">M2_L5.mp4</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">6 files</span></div>
+    <div class="chips"><span class="chip">M2_RM_L1.1.docx</span><span class="chip">M2_RM_L1.2.docx</span><span class="chip">M2_RM_L2.docx</span><span class="chip">M2_RM_L3.docx</span><span class="chip">M2_RM_L4.docx</span><span class="chip">M2_RM_L5.docx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">3 files</span></div>
+    <div class="chips"><span class="chip">M2_PQ_L1_L2_L3.docx</span><span class="chip">M2_PQ_L4_L5.docx</span><span class="chip">Module2_Graded_Quiz.docx</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 3</span>
+          <span class="owner-badge">Dr. S1</span>
+          <span class="rec-badge">6 rec</span>
+          <span class="msum-count">4 of 4</span>
+        </div>
+        <div class="msum-stmt">All four present</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-on" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div><div class="piece piece-on" title="Rec (a filmed recording): submitted" aria-label="Rec (a filmed recording): submitted">&#10003; Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">6 files</span></div>
+    <div class="chips"><span class="chip chip-rec" title="to camera, 1920x1080, uploaded 2026-11-27">M3 INTRO <span class="chip-dur">2:20</span></span><span class="chip chip-rec" title="presenter over slides, 1920x1080, uploaded 2026-11-27">M3 L1 <span class="chip-dur">13:54</span></span><span class="chip chip-rec" title="presenter over slides, 1920x1080, uploaded 2026-11-27">M3 L2 <span class="chip-dur">15:46</span></span><span class="chip chip-rec" title="presenter over slides, 1920x1080, uploaded 2026-11-27">M3 L3 <span class="chip-dur">14:31</span></span><span class="chip chip-rec" title="presenter over slides, 1920x1080, uploaded 2026-11-27">M3 L4 <span class="chip-dur">11:39</span></span><span class="chip chip-rec" title="presenter over slides, 1920x1080, uploaded 2026-11-27">M3 L5 <span class="chip-dur">14:06</span></span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">11 files</span></div>
+    <div class="chips"><span class="chip">M3_L1.pptx</span><span class="chip">M3_L2.pptx</span><span class="chip">M3_L3.pptx</span><span class="chip">M3_L4.pptx</span><span class="chip">M3_L5.pptx</span><span class="chip">M3 INTRO.mp4</span><span class="chip">M3_L1.mp4</span><span class="chip">M3_L2.mp4</span><span class="chip">M3_L3.mp4</span><span class="chip">M3_L4.mp4</span><span class="chip">M3_L5.mp4</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">6 files</span></div>
+    <div class="chips"><span class="chip">M3_RM_L1.docx</span><span class="chip">M3_RM_L2.docx</span><span class="chip">M3_RM_L3.docx</span><span class="chip">M3_RM_L4.1.docx</span><span class="chip">M3_RM_L4.2.docx</span><span class="chip">M3_RM_L5.docx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">3 files</span></div>
+    <div class="chips"><span class="chip">M3_PQ_L1_L2_L3.docx</span><span class="chip">M3_PQ_L4_L5.docx</span><span class="chip">Module3_Graded_Quiz.docx</span></div>
+  </div>
+        <div class="nonconform">2 files not matching naming convention</div>
+      </div>
+    </details>
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 4</span>
+          <span class="owner-badge">Dr. S2</span>
+          <span class="rec-badge">1 rec</span>
+          <span class="msum-count">3 of 4</span>
+        </div>
+        <div class="msum-stmt">No Do yet</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-off" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div><div class="piece piece-on" title="Rec (a filmed recording): submitted" aria-label="Rec (a filmed recording): submitted">&#10003; Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">1 file</span></div>
+    <div class="chips"><span class="chip chip-rec" title="presenter over slides, 1920x1080, uploaded 2026-11-20">M4 L3 <span class="chip-dur">21:39</span></span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">8 files</span></div>
+    <div class="chips"><span class="chip">M4_SL_L1. Vector Representations.pptx</span><span class="chip">M4_SL_L2. Dense Vectors.pptx</span><span class="chip">M4_SL_L3. Word2Vec.pptx</span><span class="chip">M4_SL_L4. Cbow.pptx</span><span class="chip">M4_SL_L5. Glove.pptx</span><span class="chip">M4_SL_L6.Vectors-Fastext.pptx</span><span class="chip">M4_SL_L7. Vectors- Elmo.pptx</span><span class="chip">M4_L3.mp4</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">7 files</span></div>
+    <div class="chips"><span class="chip">M4_RM_L1 Vector Representations.docx</span><span class="chip">M4_RM_L2 Dense Vector representation.docx</span><span class="chip">M4_RM_L3 Word2Vec.docx</span><span class="chip">M4_RM_L4 CBOW.docx</span><span class="chip">M4_RM_L5 Glove 2014.docx</span><span class="chip">M4_RM_L6 FasText 2017.docx</span><span class="chip">M4_RM_L7 Elmo 2019.docx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 5</span>
+          <span class="owner-badge">Dr. S2</span>
+          
+          <span class="msum-count">2 of 4</span>
+        </div>
+        <div class="msum-stmt">No Do or Rec yet</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-off" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">4 files</span></div>
+    <div class="chips"><span class="chip">M5_SL_L1.NN and NLP.pptx</span><span class="chip">M5_SL_L2. RNN and NLP.pptx</span><span class="chip">M5_SL_L3. LM and RNN.pptx</span><span class="chip">M5_SL_L4. Sequence to Sequence.pptx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">4 files</span></div>
+    <div class="chips"><span class="chip">M5_RM_L1.NN and NLP.docx</span><span class="chip">M5_RM_L2.RNN and NLP.docx</span><span class="chip">M5_RM_L3. RNNs and Language Models.docx</span><span class="chip">M5_RM_L4. RNN sequence models.docx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 6</span>
+          <span class="owner-badge">Dr. S2</span>
+          
+          <span class="msum-count">2 of 4</span>
+        </div>
+        <div class="msum-stmt">No Do or Rec yet</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-off" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">10 files</span></div>
+    <div class="chips"><span class="chip">M6_SL_L1. Attention.pptx</span><span class="chip">M6_SL_L2. SelfATTN.pptx</span><span class="chip">M6_SL_L3. Transformers Building block.pptx</span><span class="chip">M6_SL_L4 Transformers Pretraining.pptx</span><span class="chip">M6_SL_L5. Subword tokenization.pptx</span><span class="chip">M6_SL_L6.Subword Tokenization BPE.pptx</span><span class="chip">M6_SL_L7. Wordpiece Tokenization.pptx</span><span class="chip">M6_SL_L8.Unigram based Tokenization.pptx</span><span class="chip">M6_SL_L9. Multilingual model.pptx</span><span class="chip">M6_SL_L10__PyTorch_NLP.pptx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">10 files</span></div>
+    <div class="chips"><span class="chip">M6_RM_L1. Attention.docx</span><span class="chip">M6_RM_L2. SelfATTN.docx</span><span class="chip">M6_RM_L3. Transformers Building block.docx</span><span class="chip">M6_RM_L4 Transformers Pretraining.docx</span><span class="chip">M6_RM_L5. Subword tokenization.docx</span><span class="chip">M6_RM_L6.Subword Tokenization BPE.docx</span><span class="chip">M6_RM_L7. Wordpiece.docx</span><span class="chip">M6_RM_L8.Unigram Modelling.docx</span><span class="chip">M6_RM_L9. Multilingual model for MT.docx</span><span class="chip">M6_RM_L10__PyTorch_NLP.docx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 7</span>
+          <span class="owner-badge">Dr. S2</span>
+          
+          <span class="msum-count">1 of 4</span>
+        </div>
+        <div class="msum-stmt">No Watch or Do or Rec yet</div>
+        <div class="pieces"><div class="piece piece-off" title="Watch (slides/videos): missing" aria-label="Watch (slides/videos): missing">Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-off" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">8 files</span></div>
+    <div class="chips"><span class="chip">M7_RM_L1. LLM Introduction.docx</span><span class="chip">M7_RM_L2. LLM family.docx</span><span class="chip">M7_RM_L3.LLM Benchmark and Metrics.docx</span><span class="chip">M7_RM_L4. PEFT.docx</span><span class="chip">M7_RM_L5. LLM InstructionTuning.docx</span><span class="chip">M7_RM_L6.Scaling laws.docx</span><span class="chip">M7_RM_L7.RAG.docx</span><span class="chip">M7_RM_L8. Advanced RAG.docx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 8</span>
+          <span class="owner-badge">Dr. S2</span>
+          
+          <span class="msum-count">2 of 4</span>
+        </div>
+        <div class="msum-stmt">No Do or Rec yet</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-off" title="Do (activities/quizzes/practice): missing" aria-label="Do (activities/quizzes/practice): missing">Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">8 files</span></div>
+    <div class="chips"><span class="chip">M8_SL_L1.QA Introduction.pptx</span><span class="chip">M8_SL_L2.QA - BiDAF.pptx</span><span class="chip">M8_SL_L3.QA - BERT and QA.pptx</span><span class="chip">M8_SL_L4.QA - Open domain.pptx</span><span class="chip">M8_SL_L5.Dialogue Systems Intro.pptx</span><span class="chip">M8_SL_L6.Dialogue State Arch.pptx</span><span class="chip">M8_SL_L7 Chatbot.pptx</span><span class="chip">M8_SL_L8.Chatbot with RHLF.pptx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">8 files</span></div>
+    <div class="chips"><span class="chip">M8_RM_L1.Introduction to QA.docx</span><span class="chip">M8_RM_L2. BiDafQA.docx</span><span class="chip">M8_RM_L3.BERT and QA.docx</span><span class="chip">M8_RM_L4. Opendomain QA.docx</span><span class="chip">M8_RM_L5. Introduction to Dialouge systems.docx</span><span class="chip">M8_RM_L6.Dialogue system Architecture.docx</span><span class="chip">M8_RM_L7. Chatbot.docx</span><span class="chip">M8_RM_L8. Chatbot with RHLF.docx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div>
+        
+      </div>
+    </details></div>
+</section>
+<section class="col" id="course-fl" style="--c:var(--c-fl)">
+  <div class="col-head">724 FL</div>
+  <div class="col-modules">
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 1</span>
+          <span class="owner-badge">Dr. J</span>
+          <span class="rec-badge">1 rec</span>
+          <span class="msum-count">4 of 4</span>
+        </div>
+        <div class="msum-stmt">All four present</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-on" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div><div class="piece piece-on" title="Rec (a filmed recording): submitted" aria-label="Rec (a filmed recording): submitted">&#10003; Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">1 file</span></div>
+    <div class="chips"><span class="chip chip-rec" title="format not recorded, resolution not recorded, uploaded 2026-11-20">M1 L1 <span class="chip-dur">not measured yet</span></span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">6 files</span></div>
+    <div class="chips"><span class="chip">M1 L1 Slide (JLX formatted).pptx</span><span class="chip">M1 L2 Slide (JLX formatted).pptx</span><span class="chip">M1 L3 Slide (JLX formatted).pptx</span><span class="chip">M1 L4 Slide (JLX formatted).pptx</span><span class="chip">M1 L5 Slide (JLX formatted).pptx</span><span class="chip">M1 L6 Slide (JLX formatted).pptx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">7 files</span></div>
+    <div class="chips"><span class="chip">M1 RM L1.pdf</span><span class="chip">M1 RM L2.pdf</span><span class="chip">M1 RM L3.pdf</span><span class="chip">M1 RM L4.pdf</span><span class="chip">M1 RM L5.pdf</span><span class="chip">M1 RM L6.pdf</span><span class="chip">M1 Extra RM 1.pdf</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">9 files</span></div>
+    <div class="chips"><span class="chip">M1 Assignment.pdf</span><span class="chip">M1 Practise Quiz.pdf</span><span class="chip">M1 L1 Assessment Quiz.odt</span><span class="chip">M1 L2 Assessment Quiz.odt</span><span class="chip">M1 L3 Assessment Quiz.odt</span><span class="chip">M1 L4 Assessment Quiz.odt</span><span class="chip">M1 L5 Assessment Quiz.odt</span><span class="chip">M1 L6 Assessment Quiz.odt</span><span class="chip">M1 L1 Quiz</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 2</span>
+          <span class="owner-badge">Dr. J</span>
+          
+          <span class="msum-count">3 of 4</span>
+        </div>
+        <div class="msum-stmt">No Rec yet</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-on" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">6 files</span></div>
+    <div class="chips"><span class="chip">M2 L1 Slide.pptx</span><span class="chip">M2 L2 Slide.pptx</span><span class="chip">M2 L3 Slide.pptx</span><span class="chip">M2 L4 Slide.pptx</span><span class="chip">M2 L5 Slide.pptx</span><span class="chip">M2 L6 Slide.pptx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">11 files</span></div>
+    <div class="chips"><span class="chip">M2 RM L1.pdf</span><span class="chip">M2 RM L2.pdf</span><span class="chip">M2 RM L3.pdf</span><span class="chip">M2 RM L4.pdf</span><span class="chip">M2 RM L5.pdf</span><span class="chip">M2 RM L6.pdf</span><span class="chip">M2 extra RM 1.pdf</span><span class="chip">M2 extra RM 2.pdf</span><span class="chip">M2 extra RM 3.pdf</span><span class="chip">M2 extra RM 4.pdf</span><span class="chip">M2 extra RM 5.pdf</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">8 files</span></div>
+    <div class="chips"><span class="chip">M2 Assignment.pdf</span><span class="chip">M2 Practise Quiz.pdf</span><span class="chip">M2 L1 Assessment Quiz.odt</span><span class="chip">M2 L2 Assessment Quiz.odt</span><span class="chip">M2 L3 Assessment Quiz.odt</span><span class="chip">M2 L4 Assessment Quiz.odt</span><span class="chip">M2 L5 Assessment Quiz.odt</span><span class="chip">M2 L6 Assessment Quiz.odt</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 3</span>
+          <span class="owner-badge">Dr. J</span>
+          
+          <span class="msum-count">3 of 4</span>
+        </div>
+        <div class="msum-stmt">No Rec yet</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-on" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">4 files</span></div>
+    <div class="chips"><span class="chip">M3 L1 Slide.pptx</span><span class="chip">M3 L2 Slide.pptx</span><span class="chip">M3 L3 Slide.pptx</span><span class="chip">M3 L4 Slide.pptx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">6 files</span></div>
+    <div class="chips"><span class="chip">M3 RM L1.pdf</span><span class="chip">M3 RM L2.pdf</span><span class="chip">M3 RM L3.pdf</span><span class="chip">M3 RM L4.pdf</span><span class="chip">M3 Extra RM 1.pdf</span><span class="chip">M3 Extra RM 2.pdf</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">6 files</span></div>
+    <div class="chips"><span class="chip">M3 Assignment.pdf</span><span class="chip">M3 Practise Quiz.pdf</span><span class="chip">M3 L1 Assessment Quiz.odt</span><span class="chip">M3 L2 Assessment Quiz.odt</span><span class="chip">M3 L3 Assessment Quiz.odt</span><span class="chip">M3 L4 Assessment Quiz.odt</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 4</span>
+          <span class="owner-badge">Dr. J</span>
+          
+          <span class="msum-count">3 of 4</span>
+        </div>
+        <div class="msum-stmt">No Rec yet</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-on" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">5 files</span></div>
+    <div class="chips"><span class="chip">M4 L1 Slide.pptx</span><span class="chip">M4 L2 Slide.pptx</span><span class="chip">M4 L3 Slide.pptx</span><span class="chip">M4 L4 Slide.pptx</span><span class="chip">M4 L5 Slide.pptx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">6 files</span></div>
+    <div class="chips"><span class="chip">M4 RM L1.pdf</span><span class="chip">M4 RM L2.pdf</span><span class="chip">M4 RM L3.pdf</span><span class="chip">M4 RM L4.pdf</span><span class="chip">M4 RM L5.pdf</span><span class="chip">M4 extra RM 1.pdf</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">7 files</span></div>
+    <div class="chips"><span class="chip">M4 Assignment.pdf</span><span class="chip">M4 Practise Quiz.pdf</span><span class="chip">M4 L1 Assessment Quiz.odt</span><span class="chip">M4 L2 Assessment Quiz.odt</span><span class="chip">M4 L3 Assessment Quiz.odt</span><span class="chip">M4 L4 Assessment Quiz.odt</span><span class="chip">M4 L5 Assessment Quiz.odt</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 5</span>
+          <span class="owner-badge">Dr. J</span>
+          
+          <span class="msum-count">3 of 4</span>
+        </div>
+        <div class="msum-stmt">No Rec yet</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-on" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">4 files</span></div>
+    <div class="chips"><span class="chip">M5 L1 Slide.pptx</span><span class="chip">M5 L2 Slide.pptx</span><span class="chip">M5 L3 Slide.pptx</span><span class="chip">M5 L4 Slide.pptx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">5 files</span></div>
+    <div class="chips"><span class="chip">M5 RM L1.pdf</span><span class="chip">M5 RM L2.pdf</span><span class="chip">M5 RM L3.pdf</span><span class="chip">M5 RM L4.pdf</span><span class="chip">M5 Extra RM 1.pdf</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">6 files</span></div>
+    <div class="chips"><span class="chip">M5 Assignment.pdf</span><span class="chip">M5 Practise Quiz.pdf</span><span class="chip">M5 L1 Assessment Quiz.odt</span><span class="chip">M5 L2 Assessment Quiz.odt</span><span class="chip">M5 L3 Assessment Quiz.odt</span><span class="chip">M5 L4 Assessment Quiz.odt</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 6</span>
+          <span class="owner-badge">Dr. J</span>
+          
+          <span class="msum-count">3 of 4</span>
+        </div>
+        <div class="msum-stmt">No Rec yet</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-on" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">5 files</span></div>
+    <div class="chips"><span class="chip">M6 L1 Slide.pptx</span><span class="chip">M6 L2 Slide.pptx</span><span class="chip">M6 L3 Slide.pptx</span><span class="chip">M6 L4 Slide.pptx</span><span class="chip">M6 L5 Slide.pptx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">5 files</span></div>
+    <div class="chips"><span class="chip">M6 RM L1.pdf</span><span class="chip">M6 RM L2.pdf</span><span class="chip">M6 RM L3.pdf</span><span class="chip">M6 RM L4.pdf</span><span class="chip">M6 RM L5.pdf</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">7 files</span></div>
+    <div class="chips"><span class="chip">M6 Assignment.pdf</span><span class="chip">M6 Practise Quiz.pdf</span><span class="chip">M6 L1 Assessment Quiz.odt</span><span class="chip">M6 L2 Assessment Quiz.odt</span><span class="chip">M6 L3 Assessment Quiz.odt</span><span class="chip">M6 L4 Assessment Quiz.odt</span><span class="chip">M6 L5 Assessment Quiz.odt</span></div>
+  </div>
+        <div class="nonconform">4 files not matching naming convention</div>
+      </div>
+    </details>
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 7</span>
+          <span class="owner-badge">Dr. J</span>
+          
+          <span class="msum-count">3 of 4</span>
+        </div>
+        <div class="msum-stmt">No Rec yet</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-on" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">4 files</span></div>
+    <div class="chips"><span class="chip">M7 L1 Slide.pptx</span><span class="chip">M7 L2 Slide.pptx</span><span class="chip">M7 L3 Slide.pptx</span><span class="chip">M7 L4 Slide.pptx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">5 files</span></div>
+    <div class="chips"><span class="chip">M7 RM L1.pdf</span><span class="chip">M7 RM L2.pdf</span><span class="chip">M7 RM L3.pdf</span><span class="chip">M7 RM L4.pdf</span><span class="chip">M7 Extra RM 1.pdf</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">6 files</span></div>
+    <div class="chips"><span class="chip">M7 Assignment.pdf</span><span class="chip">M7 Practise Quiz.pdf</span><span class="chip">M7 L1 Assessment Quiz.pdf</span><span class="chip">M7 L2 Assessment Quiz.pdf</span><span class="chip">M7 L3 Assessment Quiz.pdf</span><span class="chip">M7 L4 Assessment Quiz.pdf</span></div>
+  </div>
+        
+      </div>
+    </details>
+    <details class="mcard">
+      <summary>
+        <div class="msum-top">
+          <span class="msum-title">Module 8</span>
+          <span class="owner-badge">Dr. J</span>
+          
+          <span class="msum-count">3 of 4</span>
+        </div>
+        <div class="msum-stmt">No Rec yet</div>
+        <div class="pieces"><div class="piece piece-on" title="Watch (slides/videos): submitted" aria-label="Watch (slides/videos): submitted">&#10003; Watch</div><div class="piece piece-on" title="Read (reading material): submitted" aria-label="Read (reading material): submitted">&#10003; Read</div><div class="piece piece-on" title="Do (activities/quizzes/practice): submitted" aria-label="Do (activities/quizzes/practice): submitted">&#10003; Do</div><div class="piece piece-off" title="Rec (a filmed recording): missing" aria-label="Rec (a filmed recording): missing">Rec</div></div>
+      </summary>
+      <div class="mdetail">
+        <div class="grp">
+    <div class="grp-head"><span class="grp-name">Recordings</span><span class="grp-hint"></span><span class="grp-count">0 files</span></div>
+    <div class="chips"><span class="chip chip-none">none yet</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Watch</span><span class="grp-hint">(slides/videos)</span><span class="grp-count">3 files</span></div>
+    <div class="chips"><span class="chip">M8 L1 Slide.pptx</span><span class="chip">M8 L2 Slide.pptx</span><span class="chip">M8 L3 Slide.pptx</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Read</span><span class="grp-hint">(reading material)</span><span class="grp-count">7 files</span></div>
+    <div class="chips"><span class="chip">M8 RM L1.pdf</span><span class="chip">M8 RM L2.pdf</span><span class="chip">M8 RM L3.pdf</span><span class="chip">M8 Extra RM 1.pdf</span><span class="chip">M8 Extra RM 2.pdf</span><span class="chip">M8 Extra RM 3.pdf</span><span class="chip">M8 Extra RM 4.pdf</span></div>
+  </div><div class="grp">
+    <div class="grp-head"><span class="grp-name">Do</span><span class="grp-hint">(activities/quizzes/practice)</span><span class="grp-count">5 files</span></div>
+    <div class="chips"><span class="chip">M8 Assignment.pdf</span><span class="chip">M8 Practise Quiz.pdf</span><span class="chip">M8 L1 Assessment Quiz.odt</span><span class="chip">M8 L2 Assessment Quiz.odt</span><span class="chip">M8 L3 Assessment Quiz.odt</span></div>
+  </div>
+        
+      </div>
+    </details></div>
+</section>
+  </div>
 </div>
 </body>
 </html>
