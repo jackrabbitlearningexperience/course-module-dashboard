@@ -103,6 +103,17 @@ h1{font-weight:900;font-size:clamp(22px,3.2vw,30px);margin:0;letter-spacing:-.01
 .bar-fill.red{background:var(--red);}
 .bar-frac{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700;color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums;}
 .box-missing{margin-top:9px;font-size:11px;font-weight:700;color:var(--red);font-family:'JetBrains Mono',monospace;}
+.cbox.all-in{border-color:var(--green);box-shadow:0 0 0 3px color-mix(in oklab, var(--green) 22%, transparent);}
+.cbox.all-in .cbox-big{color:var(--green);}
+.box-allin{margin-top:9px;font-size:11px;font-weight:700;color:var(--green);font-family:'JetBrains Mono',monospace;}
+.cbox-cheer{font-size:16px;margin-left:5px;vertical-align:-1px;}
+@media (prefers-reduced-motion: no-preference){
+  .cbox.all-in{animation:allInGlow 2.6s ease-in-out 3;}
+  @keyframes allInGlow{
+    0%,100%{box-shadow:0 0 0 3px color-mix(in oklab, var(--green) 22%, transparent);}
+    50%{box-shadow:0 0 0 7px color-mix(in oklab, var(--green) 30%, transparent);}
+  }
+}
 
 /* columns */
 .columns{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
@@ -183,11 +194,12 @@ h1{font-weight:900;font-size:clamp(22px,3.2vw,30px);margin:0;letter-spacing:-.01
   <div class="cbox-split">Dr. S1 M1-3 &middot; Dr. S2 M4-8</div>
   <div class="cbox-big">27 of 32 submitted</div>
   <div class="cbox-bars"><div class="bar-row"><span class="bar-label">Watch</span><span class="bar-track"><span class="bar-fill ok" style="width:100%"></span></span><span class="bar-frac">8/8</span></div><div class="bar-row"><span class="bar-label">Read</span><span class="bar-track"><span class="bar-fill ok" style="width:100%"></span></span><span class="bar-frac">8/8</span></div><div class="bar-row"><span class="bar-label">Do</span><span class="bar-track"><span class="bar-fill amber" style="width:62%"></span></span><span class="bar-frac">5/8</span></div><div class="bar-row"><span class="bar-label">Rec</span><span class="bar-track"><span class="bar-fill amber" style="width:75%"></span></span><span class="bar-frac">6/8</span></div></div>
-</div><div class="cbox" style="--c:var(--c-fl)">
+</div><div class="cbox all-in" style="--c:var(--c-fl)">
   <div class="cbox-label">724 FL</div>
   <div class="cbox-split">Dr. J M1-8</div>
-  <div class="cbox-big">32 of 32 submitted</div>
+  <div class="cbox-big">32 of 32 submitted<span class="cbox-cheer" role="img" aria-label="celebration">🥳</span></div>
   <div class="cbox-bars"><div class="bar-row"><span class="bar-label">Watch</span><span class="bar-track"><span class="bar-fill ok" style="width:100%"></span></span><span class="bar-frac">8/8</span></div><div class="bar-row"><span class="bar-label">Read</span><span class="bar-track"><span class="bar-fill ok" style="width:100%"></span></span><span class="bar-frac">8/8</span></div><div class="bar-row"><span class="bar-label">Do</span><span class="bar-track"><span class="bar-fill ok" style="width:100%"></span></span><span class="bar-frac">8/8</span></div><div class="bar-row"><span class="bar-label">Rec</span><span class="bar-track"><span class="bar-fill ok" style="width:100%"></span></span><span class="bar-frac">8/8</span></div></div>
+  <div class="box-allin">Every piece in &mdash; Watch, Read, Do and Rec, all eight modules</div>
 </div>
   </div>
   <div class="columns">
